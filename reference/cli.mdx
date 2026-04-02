@@ -1,0 +1,166 @@
+---
+title: "CLI reference"
+description: "Use the formsmd CLI to generate a static site from Markdown form files."
+---
+
+The `formsmd` CLI reads `.md` form files from an input directory and generates a complete static site — HTML pages, JavaScript content modules, and static assets — ready to deploy anywhere.
+
+## Installation
+
+```bash
+npm install -g formsmd
+```
+
+Or run without installing using `npx`:
+
+```bash
+npx formsmd --input src --output site
+```
+
+## Usage
+
+```bash
+formsmd --input <dir> --output <dir> --static-dir-name <name>
+```
+
+## Options
+
+<ParamField body="--input" type="string" default="src">
+  **Alias: `-i`**
+
+  Path to the input directory containing your `.md` form files and optional `base.html` template. The path is resolved relative to the current working directory.
+</ParamField>
+
+<ParamField body="--output" type="string" default="site">
+  **Alias: `-o`**
+
+  Path to the output directory where the generated site is written. The directory is created if it does not exist. The path is resolved relative to the current working directory.
+</ParamField>
+
+<ParamField body="--static-dir-name" type="string" default="static">
+  **Alias: `-s`**
+
+  Name of the static assets directory inside the input directory. The CLI copies this directory (e.g., `src/static/`) to the output directory at `<output>/<static-dir-name>/`. Only the first path segment is used — nested paths are not supported.
+</ParamField>
+
+## What the CLI generates
+
+For each `.md` file found in the input directory, the CLI generates:
+
+- **`<output>/<route>.html`** — The full HTML page for the form.
+- **`<output>/content/<route>.md.js`** — The form template as a JavaScript module that calls `.formsmd()` on the template string.
+
+The `<route>` is the file name slugified: lowercased with special characters replaced. For example, `Contact Form.md` becomes `contact-form`.
+
+Additionally, the CLI copies:
+
+- **`<output>/formsmd/`** — The Forms.md CSS and JS distribution files from `formsmd/dist`.
+- **`<output>/<static-dir-name>/`** — Your static assets directory (if it exists in the input directory).
+
+## Project structure
+
+### Input
+
+```
+src/
+  base.html          # Optional custom HTML template
+  contact.md         # A form file
+  survey.md          # Another form file
+  static/
+    logo.png
+    styles.css
+```
+
+### Output
+
+```
+site/
+  contact.html
+  survey.html
+  content/
+    contact.md.js
+    survey.md.js
+  formsmd/
+    css/
+      formsmd.min.css
+      formsmd.rtl.min.css
+    js/
+      formsmd.min.js
+  static/
+    logo.png
+    styles.css
+```
+
+## Custom `base.html` template
+
+By default, the CLI uses its built-in `base.html` to wrap each form page. You can override this by placing a `base.html` file in your input directory.
+
+The template is rendered with [Nunjucks](https://mozilla.github.io/nunjucks/) and receives two variables:
+
+<ParamField body="route" type="string">
+  The slugified route name for the current form file (e.g., `"contact"` for `contact.md`).
+</ParamField>
+
+<ParamField body="settings" type="object">
+  The parsed settings from the form's `#!` directives, merged with defaults. Useful for setting the page `<title>`, favicon, meta tags, and other head elements based on per-form settings.
+</ParamField>
+
+A minimal custom `base.html` looks like this:
+
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{{ settings.title or "Form" }}</title>
+  <link rel="stylesheet" href="/formsmd/css/formsmd.min.css" />
+</head>
+<body>
+  <script>
+    window.formsmdRoute = "{{ route }}";
+  </script>
+  <script type="module">
+    import("/content/{{ route }}.md.js");
+  </script>
+  <script src="/formsmd/js/formsmd.min.js"></script>
+</body>
+</html>
+```
+
+<Note>
+  The CLI processes only the top-level `.md` files in the input directory. Files in subdirectories are not picked up.
+</Note>
+
+## Examples
+
+**Generate a site from `src/` into `dist/`:**
+
+```bash
+formsmd --input src --output dist
+```
+
+**Use a custom static assets directory name:**
+
+```bash
+formsmd -i src -o site -s public
+```
+
+**Run on-demand with `npx` (no global install needed):**
+
+```bash
+npx formsmd --input forms --output _site --static-dir-name assets
+```
+
+## File name slugification
+
+Form file names are slugified using the following rules:
+- Converted to lowercase
+- Special characters (spaces, punctuation, etc.) are removed or replaced with hyphens
+- The result is used as both the HTML file name and the content module name
+
+| Input file | Output route |
+|---|---|
+| `contact.md` | `contact` |
+| `Contact Form.md` | `contact-form` |
+| `Employee Survey 2025.md` | `employee-survey-2025` |

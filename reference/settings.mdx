@@ -1,0 +1,436 @@
+---
+title: "Settings reference"
+description: "Complete reference for all Forms.md page and form settings."
+---
+
+Settings control the appearance, behavior, and metadata of your form or page. In Markdown templates, settings are lines starting with `#!`. In the JavaScript Composer API, settings are passed as camelCase properties to the `Composer` constructor.
+
+```text Template syntax
+#! id = my-form
+#! post-url = /api/submit
+#! accent = #1e3799 || #8ab4f8
+```
+
+```javascript Composer API
+const composer = new Composer({
+  id: "my-form",
+  postUrl: "/api/submit",
+  accent: "#1e3799",
+});
+```
+
+<Note>
+  camelCase properties in the Composer constructor map to kebab-case in template syntax. For example, `postUrl` becomes `post-url`.
+</Note>
+
+## Dual values for light and dark mode
+
+Color settings and a few others accept two values separated by `||`. The first value applies to light mode and the second to dark mode.
+
+```text
+#! accent = #1e3799 || #8ab4f8
+#! background-color = #ffffff || #141414
+#! background-image = url('/light-bg.jpg') || url('/dark-bg.jpg')
+```
+
+## Page appearance
+
+<ParamField path="page" type="string" default="form-slides">
+  Determines the layout of the page.
+
+  - `form-slides` — multi-step form, one slide visible at a time
+  - `slides` — presentation mode, no form submission
+  - `single` — all form fields visible on one page
+</ParamField>
+
+<ParamField path="title" type="string">
+  The title of the page shown in the browser tab.
+</ParamField>
+
+<ParamField path="favicon" type="string">
+  Path to the favicon file for the page.
+
+  ```text
+  #! favicon = /images/favicon.ico
+  ```
+</ParamField>
+
+<ParamField path="header" type="string">
+  Controls header visibility and alignment.
+
+  - `align` — show header aligned with page content
+  - `hide` — hide the header entirely
+  - `show` — show the header at full width
+</ParamField>
+
+<ParamField path="footer" type="string">
+  Controls visibility of the footer.
+
+  - `hide` — hide the footer
+  - `show` — show the footer
+</ParamField>
+
+<ParamField path="vertical-alignment" type="string">
+  If set to `start`, content is aligned to the top of the page vertically instead of centered.
+
+  Accepted value: `start`
+</ParamField>
+
+## Branding
+
+<ParamField path="brand" type="string">
+  A Markdown image added to the header in the top-left corner. Supports dual values for light/dark mode.
+
+  ```text
+  #! brand = ![My Logo](https://example.com/logo.png)
+  #! brand = ![My Logo Light](https://example.com/logo-light.png) || ![My Logo Dark](https://example.com/logo-dark.png)
+  ```
+</ParamField>
+
+<ParamField path="cta" type="string">
+  A Markdown link styled as a button, added to the header.
+
+  ```text
+  #! cta = [Sign Up](https://example.com/sign-up/)
+  ```
+</ParamField>
+
+<ParamField path="formsmd-branding" type="string">
+  Controls visibility of the Forms.md branding in the footer.
+
+  - `hide` — remove the Forms.md branding
+  - `show` — show the Forms.md branding
+</ParamField>
+
+## Colors and theming
+
+<ParamField path="accent" type="string">
+  The primary color used on buttons, form fields, and interactive elements. Accepts an HTML color name, hex code, or RGB value. Supports dual values for light/dark mode.
+
+  ```text
+  #! accent = #1e3799
+  #! accent = #1e3799 || #8ab4f8
+  ```
+</ParamField>
+
+<ParamField path="accent-foreground" type="string">
+  The text color used on `accent` backgrounds (for example, button labels). Accepts an HTML color name, hex code, or RGB value. Supports dual values for light/dark mode.
+
+  ```text
+  #! accent-foreground = #ffffff || #000000
+  ```
+</ParamField>
+
+<ParamField path="background-color" type="string">
+  The background color of the page. Accepts an HTML color name, hex code, or RGB value. Supports dual values for light/dark mode.
+
+  ```text
+  #! background-color = #ffffff || #141414
+  ```
+</ParamField>
+
+<ParamField path="color" type="string">
+  The text color of the page. Accepts an HTML color name, hex code, or RGB value. Supports dual values for light/dark mode.
+
+  ```text
+  #! color = #000000 || #f0f0f0
+  ```
+</ParamField>
+
+<ParamField path="background-image" type="string">
+  A CSS `background-image` value for the page. Supports dual values for light/dark mode.
+
+  ```text
+  #! background-image = url('/images/bg.jpg')
+  #! background-image = url('/images/bg-light.jpg') || url('/images/bg-dark.jpg')
+  ```
+</ParamField>
+
+<ParamField path="backdrop-opacity" type="string">
+  Sets the opacity of a `background-color` overlay placed on top of the background image. Accepts a number or percentage. Supports dual values for light/dark mode.
+
+  ```text
+  #! backdrop-opacity = 0.5
+  #! backdrop-opacity = 50%
+  #! backdrop-opacity = 0.4 || 0.7
+  ```
+</ParamField>
+
+<ParamField path="color-scheme" type="string" default="light">
+  The default or initial color scheme of the page.
+
+  - `light` — light mode (default)
+  - `dark` — dark mode
+</ParamField>
+
+<ParamField path="color-scheme-scope" type="string" default="domain-wide">
+  Determines how the user's color scheme preference is saved and applied.
+
+  - `domain-wide` — the preference applies across the entire domain (default)
+  - `isolate` — the preference is saved and applied only for this specific page
+</ParamField>
+
+<ParamField path="color-scheme-toggle" type="string">
+  If set to `show`, a toggle button for switching between light and dark mode appears in the footer.
+
+  Accepted value: `show`
+</ParamField>
+
+## Typography
+
+<ParamField path="font-family" type="string">
+  The `font-family` used on the page. Must be a valid CSS font-family string.
+
+  ```text
+  #! font-family = 'Inter', sans-serif
+  ```
+</ParamField>
+
+<ParamField path="font-import-url" type="string">
+  A URL used to import custom fonts via the CSS `@import` property.
+
+  ```text
+  #! font-import-url = https://fonts.googleapis.com/css2?family=Inter:wght@400;700&display=swap
+  ```
+</ParamField>
+
+<ParamField path="font-size" type="string">
+  Adjusts the base font size of everything on the page.
+
+  - `sm` — smaller font size
+  - `lg` — larger font size
+</ParamField>
+
+## Layout
+
+<ParamField path="dir" type="string" default="ltr">
+  The text direction of the page.
+
+  - `ltr` — left to right (default)
+  - `rtl` — right to left
+</ParamField>
+
+<ParamField path="rounded" type="string">
+  Controls the border-radius of buttons and UI elements.
+
+  - `none` — sharp, square corners
+  - `pill` — fully rounded pill-shaped buttons
+</ParamField>
+
+<ParamField path="button-alignment" type="string">
+  Sets the default alignment of CTA buttons across all slides. Can be overridden per slide.
+
+  - `center` — center-aligned
+  - `end` — aligned to the end (right in LTR, left in RTL)
+  - `stretch` — full width
+</ParamField>
+
+<ParamField path="headings" type="string">
+  If set to `anchored`, all headings on the page include an anchor link.
+
+  Accepted value: `anchored`
+</ParamField>
+
+## Form behavior
+
+<ParamField path="id" type="string">
+  A unique identifier for the form. Must be a valid HTML id (starts with a letter, followed by letters, digits, colons, periods, or hyphens). Used to scope saved form data in local storage and to namespace URL parameters.
+
+  ```text
+  #! id = contact-form
+  ```
+</ParamField>
+
+<ParamField path="post-url" type="string">
+  The URL to send form responses to using a POST request.
+
+  ```text
+  #! post-url = /api/submit
+  ```
+</ParamField>
+
+<ParamField path="post-sheet-name" type="string">
+  When sending responses directly to Google Sheets, this specifies which sheet to save responses to.
+
+  ```text
+  #! post-sheet-name = Responses
+  ```
+</ParamField>
+
+<ParamField path="form-delimiter" type="string" default="|">
+  The character used to separate field parameters in the template. Default is `|`. Change this if your field values contain pipe characters.
+
+  ```text
+  #! form-delimiter = ;
+  ```
+</ParamField>
+
+<ParamField path="slide-delimiter" type="string" default="---">
+  The string that marks the beginning of a new slide. Default is `---`.
+
+  ```text
+  #! slide-delimiter = ===
+  ```
+</ParamField>
+
+<ParamField path="form-style" type="string">
+  If set to `classic`, form fields use a classic bordered appearance instead of the default underline style.
+
+  Accepted value: `classic`
+</ParamField>
+
+<ParamField path="label-style" type="string">
+  If set to `classic`, the question and description of form fields are rendered at a smaller size, resembling a traditional form label.
+
+  Accepted value: `classic`
+</ParamField>
+
+<ParamField path="field-size" type="string">
+  If set to `sm`, the font size of form fields (question, description, and answer) is made smaller.
+
+  Accepted value: `sm`
+</ParamField>
+
+<ParamField path="placeholders" type="string">
+  Controls visibility of placeholder text inside inputs.
+
+  - `hide` — remove placeholders
+  - `show` — show placeholders
+</ParamField>
+
+<ParamField path="autofocus" type="string">
+  If set to `all-slides`, the first form field on a slide is automatically focused when that slide becomes active, including the first slide on page load.
+
+  Accepted value: `all-slides`
+</ParamField>
+
+<ParamField path="page-progress" type="string">
+  Controls the page progress indicator shown at the top.
+
+  - `hide` — hide the progress bar
+  - `show` — show a functional progress bar reflecting form completion
+  - `decorative` — show the progress bar as a decorative element only
+</ParamField>
+
+<ParamField path="slide-controls" type="string">
+  Controls visibility of the next and previous navigation buttons in the footer.
+
+  - `hide` — hide the navigation buttons
+  - `show` — show the navigation buttons
+</ParamField>
+
+<ParamField path="restart-button" type="string">
+  If set to `show`, a restart button is displayed on the end slide, allowing users to restart the form.
+
+  Accepted value: `show`
+</ParamField>
+
+<ParamField path="submit-button-text" type="string">
+  Custom text for the submit button. Replaces the default localized submit label.
+
+  ```text
+  #! submit-button-text = Send my answers
+  ```
+</ParamField>
+
+## Localization
+
+<ParamField path="localization" type="string" default="en">
+  Sets the language used for all automatically translated UI text (button labels, error messages, etc.).
+
+  Supported language codes: `en`, `ar`, `bn`, `de`, `es`, `fr`, `ja`, `pt`, `zh`
+
+  ```text
+  #! localization = fr
+  ```
+</ParamField>
+
+## Data
+
+<ParamField path="get-url" type="string">
+  A URL to fetch data from using a GET request. The data is made available as template variables in the form.
+
+  ```text
+  #! get-url = /api/user-data
+  ```
+</ParamField>
+
+<ParamField path="get-format" type="string" default="json">
+  The format of the data returned by `get-url`.
+
+  - `json` — JSON object or array (default)
+  - `csv` — comma-separated values
+  - `tsv` — tab-separated values
+</ParamField>
+
+<ParamField path="get-objects-name" type="string" default="objects">
+  The name used to access the array of data objects in template expressions when using `get-url`. Default is `objects`.
+
+  ```text
+  #! get-objects-name = users
+  ```
+</ParamField>
+
+## SEO / meta
+
+<ParamField path="meta-description" type="string">
+  Sets the `description` meta tag content for SEO.
+
+  ```text
+  #! meta-description = A short contact form for getting in touch.
+  ```
+</ParamField>
+
+<ParamField path="meta-author" type="string">
+  Sets the `author` meta tag content.
+
+  ```text
+  #! meta-author = Jane Smith
+  ```
+</ParamField>
+
+<ParamField path="meta-image" type="string">
+  Sets the Open Graph image URL (`og:image`).
+
+  ```text
+  #! meta-image = https://example.com/og-image.png
+  ```
+</ParamField>
+
+<ParamField path="meta-keywords" type="string">
+  Sets the `keywords` meta tag content as a comma-separated list.
+
+  ```text
+  #! meta-keywords = contact, support, feedback
+  ```
+</ParamField>
+
+<ParamField path="meta-type" type="string">
+  Sets the Open Graph type (`og:type`).
+
+  ```text
+  #! meta-type = website
+  ```
+</ParamField>
+
+<ParamField path="meta-url" type="string">
+  Sets the Open Graph URL (`og:url`).
+
+  ```text
+  #! meta-url = https://example.com/contact
+  ```
+</ParamField>
+
+## Advanced
+
+<ParamField path="css-prefix" type="string" default="fmd-">
+  The prefix added to all CSS class names generated by Forms.md. Default is `fmd-`. Set to `none` to remove the prefix entirely.
+
+  ```text
+  #! css-prefix = myapp-
+  ```
+
+  <Warning>
+    Changing this prefix requires matching CSS to be in place. Only use this if you are providing a fully custom stylesheet.
+  </Warning>
+</ParamField>

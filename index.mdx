@@ -1,97 +1,81 @@
 ---
-title: "Introduction"
-description: "Welcome to the new home for your documentation"
+title: "Forms.md Documentation"
+description: "Developer-first, open source Typeform alternative. Build multi-step forms and surveys with minimal code."
 ---
 
-## Setting up
+Forms.md lets you create production-ready multi-step forms using a Markdown-inspired syntax or a JavaScript API. Forms are privacy-focused, accessible, localizable, and fully themeable — with no lock-in and no external data collection.
 
-Get your documentation site up and running in minutes.
-
-<Card
-  title="Start here"
-  icon="rocket"
-  href="/quickstart"
-  horizontal
->
-  Follow our three step quickstart guide.
-</Card>
-
-## Make it yours
-
-Design a docs site that looks great and empowers your users.
-
-<Columns cols={2}>
-  <Card
-    title="Edit locally"
-    icon="pen-to-square"
-    href="/development"
-  >
-    Edit your docs locally and preview them in real time.
+<CardGroup cols={2}>
+  <Card title="Quick Start" icon="rocket" href="/quickstart">
+    Build your first multi-step form in under 5 minutes.
   </Card>
-  <Card
-    title="Customize your site"
-    icon="palette"
-    href="/essentials/settings"
-  >
-    Customize the design and colors of your site to match your brand.
+  <Card title="Installation" icon="box" href="/installation">
+    Install via npm or use the browser distribution files.
   </Card>
-    <Card
-    title="Set up navigation"
-    icon="map"
-    href="/essentials/navigation"
-  >
-    Organize your docs to help users find what they need and succeed with your product.
+  <Card title="Markdown Syntax" icon="file-lines" href="/guides/markdown-syntax">
+    Learn the Markdown-inspired template syntax for defining forms.
   </Card>
-  <Card
-    title="API documentation"
-    icon="terminal"
-    href="/api-reference/introduction"
-  >
-    Auto-generate API documentation from OpenAPI specifications.
+  <Card title="JavaScript API" icon="code" href="/guides/javascript-api">
+    Use the Composer and Formsmd classes to build forms programmatically.
   </Card>
-</Columns>
+</CardGroup>
 
-## Create beautiful pages
+## Get started
 
-Everything you need to create world-class documentation.
+<Steps>
+  <Step title="Install Forms.md">
+    Install the package from npm or include the distribution files directly in your HTML.
 
-<Columns cols={2}>
-  <Card
-    title="Write with MDX"
-    icon="pen-fancy"
-    href="/essentials/markdown"
-  >
-    Use MDX to style your docs pages.
-  </Card>
-  <Card
-    title="Code samples"
-    icon="code"
-    href="/essentials/code"
-  >
-    Add sample code to demonstrate how to use your product.
-  </Card>
-  <Card
-    title="Images"
-    icon="image"
-    href="/essentials/images"
-  >
-    Display images and other media.
-  </Card>
-  <Card
-    title="Reusable snippets"
-    icon="recycle"
-    href="/essentials/reusable-snippets"
-  >
-    Write once and reuse across your docs.
-  </Card>
-</Columns>
+    ```bash
+    npm install formsmd
+    ```
+  </Step>
+  <Step title="Create a form">
+    Use the `Composer` class to define your form fields and slides programmatically.
 
-## Need inspiration?
+    ```javascript
+    import { Composer, Formsmd } from "formsmd";
+    import "formsmd/dist/css/formsmd.min.css";
 
-<Card
-  title="See complete examples"
-  icon="stars"
-  href="https://mintlify.com/customers"
->
-  Browse our showcase of exceptional documentation sites.
-</Card>
+    const composer = new Composer({ id: "my-form", postUrl: "/api/submit" });
+    composer.textInput("name", { question: "What is your name?", required: true });
+    ```
+  </Step>
+  <Step title="Initialize the form">
+    Pass the template to `Formsmd` with a container element to render the form.
+
+    ```javascript
+    const formsmd = new Formsmd(
+      composer.template,
+      document.getElementById("form-container")
+    );
+    formsmd.init();
+    ```
+  </Step>
+  <Step title="Collect responses">
+    Form responses are sent as a POST request to your `postUrl` endpoint when the user submits.
+  </Step>
+</Steps>
+
+## Key features
+
+<CardGroup cols={2}>
+  <Card title="Multi-step slides" icon="layer-group" href="/reference/slides">
+    Split forms into slides with conditional jump logic and progress indicators.
+  </Card>
+  <Card title="20+ field types" icon="list-check" href="/reference/text-input">
+    Text, email, phone, choice, rating, file upload, date/time, and more.
+  </Card>
+  <Card title="Conditional logic" icon="code-branch" href="/reference/display-conditions">
+    Show or hide fields and slides based on user responses.
+  </Card>
+  <Card title="Theming" icon="palette" href="/guides/theming">
+    Full light/dark mode with customizable colors, fonts, and layout.
+  </Card>
+  <Card title="Localization" icon="globe" href="/guides/localization">
+    Built-in translations for English, Arabic, Bengali, German, Spanish, French, Japanese, Portuguese, and Chinese.
+  </Card>
+  <Card title="Google Sheets" icon="table" href="/guides/google-sheets">
+    Send form responses directly to a Google Sheet with the Apps Script integration.
+  </Card>
+</CardGroup>

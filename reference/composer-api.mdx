@@ -1,0 +1,1387 @@
+---
+title: "Composer API"
+description: "Complete API reference for the Composer class — Forms.md's programmatic form builder."
+---
+
+The `Composer` class lets you build a Forms.md template string programmatically using JavaScript instead of writing Markdown by hand. Call methods to add slides, form fields, and content, then pass `composer.template` to `Formsmd` to render the form.
+
+```javascript
+import { Composer } from "formsmd";
+
+const composer = new Composer({ title: "Contact us", postUrl: "/api/submit" });
+composer.startSlide();
+composer.h1("Get in touch");
+composer.textInput("name", { question: "Your name", required: true });
+composer.emailInput("email", { question: "Your email", required: true });
+composer.slide();
+composer.endSlide();
+
+// composer.template is the generated Markdown string
+```
+
+## Constructor
+
+```javascript
+new Composer(settings: SettingsType)
+```
+
+The constructor takes a settings object, serializes the settings as `#!` directives, and appends them to `composer.template`.
+
+### Settings
+
+<ParamField body="title" type="string">
+  The title of the page.
+</ParamField>
+
+<ParamField body="postUrl" type="string">
+  URL to send form responses to using a POST request.
+</ParamField>
+
+<ParamField body="getUrl" type="string">
+  URL for reading data. See the [set and read data docs](https://formsmd.gitbook.io/docs/set-and-read-data).
+</ParamField>
+
+<ParamField body="getFormat" type='"json" | "csv" | "tsv"' default="json">
+  The format for reading data.
+</ParamField>
+
+<ParamField body="getObjectsName" type="string" default="objects">
+  Name used for objects when reading data.
+</ParamField>
+
+<ParamField body="page" type='"form-slides" | "slides" | "single"' default="form-slides">
+  Determines the layout of the page.
+</ParamField>
+
+<ParamField body="colorScheme" type='"light" | "dark"' default="light">
+  The default or initial color scheme of the page.
+</ParamField>
+
+<ParamField body="colorSchemeScope" type='"domain-wide" | "isolate"' default="domain-wide">
+  Determines how color scheme preference is saved and applied.
+</ParamField>
+
+<ParamField body="colorSchemeToggle" type='"show"'>
+  If set to `"show"`, a color scheme toggle button appears in the footer.
+</ParamField>
+
+<ParamField body="accent" type="string">
+  The primary color (HTML name, hex, or RGB) used on buttons and form fields. Supports two values separated by `||` for light/dark mode.
+</ParamField>
+
+<ParamField body="accentForeground" type="string">
+  The text color used on `accent` backgrounds (e.g., button text). Supports two values for light/dark mode.
+</ParamField>
+
+<ParamField body="backgroundColor" type="string">
+  The `background-color` of the page (HTML name, hex, or RGB). Supports two values for light/dark mode.
+</ParamField>
+
+<ParamField body="backgroundImage" type="string">
+  The `background-image` of the page. Supports two values for light/dark mode.
+</ParamField>
+
+<ParamField body="backdropOpacity" type="string">
+  Sets an overlay of the `background-color` on top of the background image. Supports two values for light/dark mode.
+</ParamField>
+
+<ParamField body="color" type="string">
+  The text `color` of the page (HTML name, hex, or RGB). Supports two values for light/dark mode.
+</ParamField>
+
+<ParamField body="fontFamily" type="string">
+  The `font-family` used on the page.
+</ParamField>
+
+<ParamField body="fontImportUrl" type="string">
+  URL to import custom fonts (must be valid CSS for the `@import` property).
+</ParamField>
+
+<ParamField body="fontSize" type='"sm" | "lg"'>
+  Makes the `font-size` of everything on the page smaller or larger.
+</ParamField>
+
+<ParamField body="fieldSize" type='"sm"'>
+  If set to `"sm"`, the size of all form fields is made smaller.
+</ParamField>
+
+<ParamField body="labelStyle" type='"classic"'>
+  If set to `"classic"`, the question and description of form fields are made smaller across the entire page.
+</ParamField>
+
+<ParamField body="formStyle" type='"classic"'>
+  If set to `"classic"`, form fields have a classic appearance.
+</ParamField>
+
+<ParamField body="formDelimiter" type="string" default="|">
+  The character used to separate parameters when defining form fields in the template.
+</ParamField>
+
+<ParamField body="slideDelimiter" type="string" default="---">
+  Specifies where new slides are created in the template.
+</ParamField>
+
+<ParamField body="header" type='"hide" | "show" | "align"'>
+  Controls header visibility and alignment.
+</ParamField>
+
+<ParamField body="footer" type='"hide" | "show"'>
+  Controls visibility of the footer.
+</ParamField>
+
+<ParamField body="formsmdBranding" type='"hide" | "show"'>
+  Controls visibility of the Forms.md branding.
+</ParamField>
+
+<ParamField body="pageProgress" type='"hide" | "show" | "decorative"'>
+  Controls visibility and behavior of the page progress bar.
+</ParamField>
+
+<ParamField body="slideControls" type='"hide" | "show"'>
+  Controls visibility of next and previous slide control buttons.
+</ParamField>
+
+<ParamField body="buttonAlignment" type='"center" | "end" | "stretch"'>
+  Sets the alignment of the slide CTA buttons globally.
+</ParamField>
+
+<ParamField body="placeholders" type='"hide" | "show"'>
+  Controls visibility of input placeholders.
+</ParamField>
+
+<ParamField body="rounded" type='"none" | "pill"'>
+  Controls rounding of buttons and UI elements.
+</ParamField>
+
+<ParamField body="verticalAlignment" type='"start"'>
+  If set to `"start"`, content is aligned to the top of the page.
+</ParamField>
+
+<ParamField body="autofocus" type='"all-slides"'>
+  If set to `"all-slides"`, the first form field is auto-focused when each slide becomes active.
+</ParamField>
+
+<ParamField body="headings" type='"anchored"'>
+  If set to `"anchored"`, all headings contain an anchor link.
+</ParamField>
+
+<ParamField body="restartButton" type='"show"'>
+  If set to `"show"`, a restart button is visible.
+</ParamField>
+
+<ParamField body="submitButtonText" type="string">
+  Custom text for submit buttons.
+</ParamField>
+
+<ParamField body="dir" type='"ltr" | "rtl"' default="ltr">
+  The direction of the page's text.
+</ParamField>
+
+<ParamField body="localization" type="string" default="en">
+  Sets the language for automatic translation. Accepts standard language codes such as `"en"`, `"ar"`, `"bn"`, `"de"`, `"es"`, `"fr"`, `"ja"`, `"pt"`, `"zh"`.
+</ParamField>
+
+<ParamField body="cssPrefix" type="string" default="fmd-">
+  Prefix added to all CSS classes.
+</ParamField>
+
+<ParamField body="id" type="string">
+  Identifier for the page or form. Used to scope local storage keys and URL parameters.
+</ParamField>
+
+<ParamField body="brand" type="string">
+  A Markdown image string for your logo, added to the header top-left. Supports two values for light/dark mode.
+</ParamField>
+
+<ParamField body="cta" type="string">
+  A Markdown link styled as a button in the header.
+</ParamField>
+
+<ParamField body="favicon" type="string">
+  The favicon of the page.
+</ParamField>
+
+<ParamField body="metaDescription" type="string">
+  Sets the description metadata.
+</ParamField>
+
+<ParamField body="metaAuthor" type="string">
+  Sets the author metadata.
+</ParamField>
+
+<ParamField body="metaImage" type="string">
+  Sets the Open Graph image.
+</ParamField>
+
+<ParamField body="metaKeywords" type="string">
+  Sets the keywords metadata.
+</ParamField>
+
+<ParamField body="metaType" type="string">
+  Sets the Open Graph type.
+</ParamField>
+
+<ParamField body="metaUrl" type="string">
+  Sets the Open Graph URL.
+</ParamField>
+
+<ParamField body="postSheetName" type="string">
+  When sending responses directly to Google Sheets, specifies which sheet to save responses to.
+</ParamField>
+
+## Properties
+
+<ParamField body="composer.template" type="string">
+  The accumulated Markdown template string. Pass this directly to `new Formsmd(composer.template, container)` to render the form.
+</ParamField>
+
+## Shared field parameters
+
+Every form field method accepts `FormFieldSharedParamsType` along with its own specific params.
+
+<ParamField body="question" type="string" required>
+  The main question displayed above the field.
+</ParamField>
+
+<ParamField body="required" type="true">
+  When set, the field becomes required. Appends `*` to the field name in the template.
+</ParamField>
+
+<ParamField body="description" type="string">
+  Extra information displayed below the question to help the user fill out the field.
+</ParamField>
+
+<ParamField body="fieldSize" type='"sm"'>
+  When set to `"sm"`, the font sizes of the question, description, and answer are made smaller for this field.
+</ParamField>
+
+<ParamField body="labelStyle" type='"classic"'>
+  When set to `"classic"`, the question and description are made smaller for this field.
+</ParamField>
+
+<ParamField body="subfield" type="true">
+  When set, the question and description are made smaller (similar to `labelStyle: "classic"`).
+</ParamField>
+
+<ParamField body="disabled" type="true">
+  When set, the input is disabled.
+</ParamField>
+
+<ParamField body="autofocus" type="true">
+  When set, the input is automatically focused when the parent slide becomes active.
+</ParamField>
+
+<ParamField body="id" type="string">
+  The `id` attribute of the form field element.
+</ParamField>
+
+<ParamField body="classNames" type="string[]">
+  CSS class names to add to the form field element.
+</ParamField>
+
+<ParamField body="attrs" type="object[]">
+  Additional HTML attributes for the form field element. Each entry is an object with `name` and `value` string properties.
+</ParamField>
+
+<ParamField body="displayCondition" type="object">
+  Conditionally shows or hides the field based on other field values.
+
+  <Expandable title="displayCondition properties">
+    <ParamField body="dependencies" type="string[]" required>
+      The names of the form fields or data variables used in the condition.
+    </ParamField>
+    <ParamField body="condition" type="string" required>
+      A Nunjucks condition expression, e.g., `"plan == 'enterprise'"`.
+    </ParamField>
+  </Expandable>
+</ParamField>
+
+---
+
+## Form field methods
+
+### `textInput(name, params)`
+
+Creates a single-line or multi-line text input field.
+
+```javascript
+composer.textInput(name, params)
+```
+
+<ParamField path="name" type="string" required>
+  The field name used as the form data key.
+</ParamField>
+
+<ParamField body="placeholder" type="string">
+  Sets the `placeholder` attribute of the input.
+</ParamField>
+
+<ParamField body="multiline" type="true">
+  When set, renders a `<textarea>` instead of `<input>` to accept multi-line values.
+</ParamField>
+
+<ParamField body="maxlength" type="number">
+  Maximum number of allowed characters.
+</ParamField>
+
+<ParamField body="pattern" type="string">
+  A regex pattern the input value must match.
+</ParamField>
+
+<ParamField body="value" type="string">
+  Default value of the input.
+</ParamField>
+
+**Template output**
+
+```
+fullName* = TextInput(
+	| question = What is your full name?
+	| required
+	| placeholder = Jane Smith
+	| maxlength = 100
+)
+```
+
+**Example**
+
+```javascript
+composer.textInput("fullName", {
+  question: "What is your full name?",
+  required: true,
+  placeholder: "Jane Smith",
+  maxlength: 100,
+});
+
+composer.textInput("bio", {
+  question: "Tell us about yourself",
+  multiline: true,
+  description: "Keep it under 500 characters.",
+  maxlength: 500,
+});
+```
+
+---
+
+### `emailInput(name, params)`
+
+Creates an email address input field.
+
+```javascript
+composer.emailInput(name, params)
+```
+
+<ParamField path="name" type="string" required>
+  The field name used as the form data key.
+</ParamField>
+
+<ParamField body="placeholder" type="string">
+  Sets the `placeholder` attribute of the input.
+</ParamField>
+
+<ParamField body="maxlength" type="number">
+  Maximum number of allowed characters.
+</ParamField>
+
+<ParamField body="pattern" type="string">
+  A regex pattern the input value must match.
+</ParamField>
+
+<ParamField body="value" type="string">
+  Default value of the input.
+</ParamField>
+
+**Template output**
+
+```
+email* = EmailInput(
+	| question = Your email address
+	| required
+	| placeholder = you@example.com
+)
+```
+
+**Example**
+
+```javascript
+composer.emailInput("email", {
+  question: "Your email address",
+  required: true,
+  placeholder: "you@example.com",
+});
+```
+
+---
+
+### `urlInput(name, params)`
+
+Creates a URL input field.
+
+```javascript
+composer.urlInput(name, params)
+```
+
+<ParamField path="name" type="string" required>
+  The field name used as the form data key.
+</ParamField>
+
+<ParamField body="placeholder" type="string">
+  Sets the `placeholder` attribute of the input.
+</ParamField>
+
+<ParamField body="maxlength" type="number">
+  Maximum number of allowed characters.
+</ParamField>
+
+<ParamField body="pattern" type="string">
+  A regex pattern the input value must match.
+</ParamField>
+
+<ParamField body="value" type="string">
+  Default value of the input.
+</ParamField>
+
+**Template output**
+
+```
+website = URLInput(
+	| question = Your website
+	| placeholder = https://example.com
+)
+```
+
+**Example**
+
+```javascript
+composer.urlInput("website", {
+  question: "Your website",
+  placeholder: "https://example.com",
+});
+```
+
+---
+
+### `telInput(name, params)`
+
+Creates a telephone number input field with a country code selector.
+
+```javascript
+composer.telInput(name, params)
+```
+
+<ParamField path="name" type="string" required>
+  The field name used as the form data key.
+</ParamField>
+
+<ParamField body="placeholder" type="string">
+  Sets the `placeholder` attribute of the input.
+</ParamField>
+
+<ParamField body="maxlength" type="number">
+  Maximum number of allowed characters.
+</ParamField>
+
+<ParamField body="pattern" type="string">
+  A regex pattern the input value must match.
+</ParamField>
+
+<ParamField body="value" type="string">
+  Default value of the input.
+</ParamField>
+
+<ParamField body="country" type="string" default="US">
+  The default country code (e.g., `"US"`, `"GB"`, `"FR"`). Determines the calling code prefix and placeholder format.
+</ParamField>
+
+<ParamField body="availableCountries" type="string[]">
+  Array of country codes to show in the selector (e.g., `["US", "CA", "GB"]`). When omitted, all countries are available.
+</ParamField>
+
+**Template output**
+
+```
+phone = TelInput(
+	| question = Your phone number
+	| country = US
+	| availableCountries = US, CA, GB
+)
+```
+
+**Example**
+
+```javascript
+composer.telInput("phone", {
+  question: "Your phone number",
+  required: true,
+  country: "US",
+  availableCountries: ["US", "CA", "GB"],
+});
+```
+
+---
+
+### `passwordInput(name, params)`
+
+Creates a password input field. Password values are not stored in state and are sent directly on form submission.
+
+```javascript
+composer.passwordInput(name, params)
+```
+
+<ParamField path="name" type="string" required>
+  The field name used as the form data key.
+</ParamField>
+
+<ParamField body="placeholder" type="string">
+  Sets the `placeholder` attribute of the input.
+</ParamField>
+
+<ParamField body="maxlength" type="number">
+  Maximum number of allowed characters.
+</ParamField>
+
+<ParamField body="pattern" type="string">
+  A regex pattern the input value must match.
+</ParamField>
+
+<ParamField body="value" type="string">
+  Default value of the input.
+</ParamField>
+
+**Template output**
+
+```
+password* = PasswordInput(
+	| question = Create a password
+	| required
+)
+```
+
+**Example**
+
+```javascript
+composer.passwordInput("password", {
+  question: "Create a password",
+  required: true,
+  placeholder: "At least 8 characters",
+});
+```
+
+---
+
+### `numberInput(name, params)`
+
+Creates a numeric input field with optional unit labels on either side.
+
+```javascript
+composer.numberInput(name, params)
+```
+
+<ParamField path="name" type="string" required>
+  The field name used as the form data key.
+</ParamField>
+
+<ParamField body="placeholder" type="string">
+  Sets the `placeholder` attribute of the input.
+</ParamField>
+
+<ParamField body="min" type="number">
+  Minimum allowed value.
+</ParamField>
+
+<ParamField body="max" type="number">
+  Maximum allowed value.
+</ParamField>
+
+<ParamField body="step" type="number">
+  The stepping interval for the input.
+</ParamField>
+
+<ParamField body="unit" type="string">
+  Text displayed before the input as a unit label (e.g., `"$"`, `"€"`).
+</ParamField>
+
+<ParamField body="unitEnd" type="string">
+  Text displayed after the input as a unit label (e.g., `"kg"`, `"%"`).
+</ParamField>
+
+<ParamField body="value" type="number">
+  Default value of the input.
+</ParamField>
+
+**Template output**
+
+```
+price* = NumberInput(
+	| question = Price
+	| required
+	| unit = $
+	| min = 0
+	| max = 10000
+)
+```
+
+**Example**
+
+```javascript
+composer.numberInput("price", {
+  question: "Price",
+  required: true,
+  unit: "$",
+  min: 0,
+  max: 10000,
+  step: 0.01,
+});
+
+composer.numberInput("weight", {
+  question: "Weight",
+  unitEnd: "kg",
+  min: 0,
+});
+```
+
+---
+
+### `selectBox(name, params)`
+
+Creates a dropdown select field.
+
+```javascript
+composer.selectBox(name, params)
+```
+
+<ParamField path="name" type="string" required>
+  The field name used as the form data key.
+</ParamField>
+
+<ParamField body="options" type="Array<string | { label: string, value?: string }>" required>
+  Array of options. Each option can be a plain string (used as both label and value) or an object with a `label` and optional `value`. When `value` is omitted, `label` is used as the value.
+</ParamField>
+
+<ParamField body="placeholder" type="string">
+  Placeholder option text shown before the user makes a selection.
+</ParamField>
+
+<ParamField body="selected" type="string">
+  The value of the pre-selected option.
+</ParamField>
+
+**Template output**
+
+```
+plan* = SelectBox(
+	| question = Choose a plan
+	| required
+	| placeholder = Select a plan...
+	| options = "starter" Starter, "pro" Pro, "enterprise" Enterprise
+	| selected = starter
+)
+```
+
+**Example**
+
+```javascript
+composer.selectBox("plan", {
+  question: "Choose a plan",
+  required: true,
+  placeholder: "Select a plan...",
+  options: [
+    { label: "Starter", value: "starter" },
+    { label: "Pro", value: "pro" },
+    { label: "Enterprise", value: "enterprise" },
+  ],
+  selected: "starter",
+});
+```
+
+---
+
+### `choiceInput(name, params)`
+
+Creates a radio button or checkbox group (single or multiple choice).
+
+```javascript
+composer.choiceInput(name, params)
+```
+
+<ParamField path="name" type="string" required>
+  The field name used as the form data key.
+</ParamField>
+
+<ParamField body="choices" type="Array<string | { label: string, value?: string }>" required>
+  Array of choices. Each choice can be a plain string or an object with `label` and optional `value`.
+</ParamField>
+
+<ParamField body="multiple" type="true">
+  When set, renders checkboxes to allow multiple selections. Without this, radio buttons are used.
+</ParamField>
+
+<ParamField body="horizontal" type="true">
+  When set, displays choices horizontally in a row.
+</ParamField>
+
+<ParamField body="hideFormText" type="true">
+  When set, hides the form text labels next to choices.
+</ParamField>
+
+<ParamField body="checked" type="string[]">
+  Array of choice values that are pre-checked.
+</ParamField>
+
+**Template output**
+
+```
+size* = ChoiceInput(
+	| question = What size do you need?
+	| required
+	| choices = Small, Medium, Large, X-Large
+	| horizontal
+)
+```
+
+**Example**
+
+```javascript
+composer.choiceInput("size", {
+  question: "What size do you need?",
+  required: true,
+  choices: ["Small", "Medium", "Large", "X-Large"],
+  horizontal: true,
+});
+
+// Multiple selection with custom values
+composer.choiceInput("features", {
+  question: "Which features do you use?",
+  multiple: true,
+  choices: [
+    { label: "Analytics", value: "analytics" },
+    { label: "Integrations", value: "integrations" },
+    { label: "API access", value: "api" },
+  ],
+});
+```
+
+---
+
+### `pictureChoice(name, params)`
+
+Creates a visual choice field where each option displays an image.
+
+```javascript
+composer.pictureChoice(name, params)
+```
+
+<ParamField path="name" type="string" required>
+  The field name used as the form data key.
+</ParamField>
+
+<ParamField body="choices" type="Array<{ label: string, image: string, value?: string }>" required>
+  Array of picture choices. Each choice must have a `label`, an `image` URL, and an optional `value`. When `value` is omitted, `label` is used as the value.
+</ParamField>
+
+<ParamField body="multiple" type="true">
+  When set, allows multiple selections.
+</ParamField>
+
+<ParamField body="supersize" type="true">
+  When set, makes the pictures larger.
+</ParamField>
+
+<ParamField body="hideLabels" type="true">
+  When set, hides the text labels beneath each picture.
+</ParamField>
+
+<ParamField body="hideFormText" type="true">
+  When set, hides the form text.
+</ParamField>
+
+<ParamField body="checked" type="string[]">
+  Array of choice values that are pre-checked.
+</ParamField>
+
+**Template output**
+
+```
+style* = PictureChoice(
+	| question = Choose your style
+	| required
+	| choices = "casual" Casual && https://example.com/casual.jpg, "formal" Formal && https://example.com/formal.jpg
+)
+```
+
+**Example**
+
+```javascript
+composer.pictureChoice("style", {
+  question: "Choose your style",
+  required: true,
+  choices: [
+    { label: "Casual", value: "casual", image: "https://example.com/casual.jpg" },
+    { label: "Formal", value: "formal", image: "https://example.com/formal.jpg" },
+    { label: "Sport", value: "sport", image: "https://example.com/sport.jpg" },
+  ],
+});
+```
+
+---
+
+### `ratingInput(name, params)`
+
+Creates a star (or icon) rating field.
+
+```javascript
+composer.ratingInput(name, params)
+```
+
+<ParamField path="name" type="string" required>
+  The field name used as the form data key.
+</ParamField>
+
+<ParamField body="outOf" type="number" default="5">
+  Number of rating options (1–10).
+</ParamField>
+
+<ParamField body="icon" type='"star" | "heart" | "hearts"' default="star">
+  The icon used for rating.
+</ParamField>
+
+<ParamField body="value" type="number">
+  Pre-selected rating value.
+</ParamField>
+
+<ParamField body="hideLabels" type="true">
+  When set, hides the numeric labels beneath the icons.
+</ParamField>
+
+**Template output**
+
+```
+satisfaction* = RatingInput(
+	| question = How satisfied are you?
+	| required
+	| outof = 5
+	| icon = star
+)
+```
+
+**Example**
+
+```javascript
+composer.ratingInput("satisfaction", {
+  question: "How satisfied are you?",
+  required: true,
+  outOf: 5,
+  icon: "star",
+});
+```
+
+---
+
+### `opinionScale(name, params)`
+
+Creates a numbered opinion scale (e.g., NPS).
+
+```javascript
+composer.opinionScale(name, params)
+```
+
+<ParamField path="name" type="string" required>
+  The field name used as the form data key.
+</ParamField>
+
+<ParamField body="startAt" type="0 | 1" default="0">
+  The starting number of the scale.
+</ParamField>
+
+<ParamField body="outOf" type="number" default="10">
+  The maximum scale value (5–10).
+</ParamField>
+
+<ParamField body="labelStart" type="string">
+  Label text displayed at the start of the scale (e.g., `"Not likely"`).
+</ParamField>
+
+<ParamField body="labelEnd" type="string">
+  Label text displayed at the end of the scale (e.g., `"Very likely"`).
+</ParamField>
+
+<ParamField body="hideLabelStart" type="true">
+  When set, hides the start label.
+</ParamField>
+
+<ParamField body="hideLabelEnd" type="true">
+  When set, hides the end label.
+</ParamField>
+
+<ParamField body="value" type="number">
+  Pre-selected value.
+</ParamField>
+
+**Template output**
+
+```
+nps* = OpinionScale(
+	| question = How likely are you to recommend us?
+	| required
+	| startat = 0
+	| outof = 10
+	| labelstart = Not likely
+	| labelend = Very likely
+)
+```
+
+**Example**
+
+```javascript
+composer.opinionScale("nps", {
+  question: "How likely are you to recommend us?",
+  required: true,
+  startAt: 0,
+  outOf: 10,
+  labelStart: "Not likely",
+  labelEnd: "Very likely",
+});
+```
+
+---
+
+### `datetimeInput(name, params)`
+
+Creates a date and time input field.
+
+```javascript
+composer.datetimeInput(name, params)
+```
+
+<ParamField path="name" type="string" required>
+  The field name used as the form data key.
+</ParamField>
+
+<ParamField body="placeholder" type="string">
+  Sets the `placeholder` attribute.
+</ParamField>
+
+<ParamField body="min" type="string">
+  Minimum allowed datetime value in `"YYYY-MM-DDTHH:mm"` format.
+</ParamField>
+
+<ParamField body="max" type="string">
+  Maximum allowed datetime value in `"YYYY-MM-DDTHH:mm"` format.
+</ParamField>
+
+<ParamField body="step" type="string">
+  The stepping interval.
+</ParamField>
+
+<ParamField body="value" type="string">
+  Pre-selected datetime value in `"YYYY-MM-DDTHH:mm"` format.
+</ParamField>
+
+**Example**
+
+```javascript
+composer.datetimeInput("appointmentAt", {
+  question: "When would you like to meet?",
+  required: true,
+  min: "2025-01-01T09:00",
+  max: "2025-12-31T17:00",
+});
+```
+
+---
+
+### `dateInput(name, params)`
+
+Creates a date-only input field.
+
+```javascript
+composer.dateInput(name, params)
+```
+
+<ParamField path="name" type="string" required>
+  The field name used as the form data key.
+</ParamField>
+
+<ParamField body="placeholder" type="string">
+  Sets the `placeholder` attribute.
+</ParamField>
+
+<ParamField body="min" type="string">
+  Minimum allowed date in `"YYYY-MM-DD"` format.
+</ParamField>
+
+<ParamField body="max" type="string">
+  Maximum allowed date in `"YYYY-MM-DD"` format.
+</ParamField>
+
+<ParamField body="step" type="string">
+  The stepping interval.
+</ParamField>
+
+<ParamField body="value" type="string">
+  Pre-selected date in `"YYYY-MM-DD"` format.
+</ParamField>
+
+**Example**
+
+```javascript
+composer.dateInput("birthday", {
+  question: "Date of birth",
+  required: true,
+  max: "2006-01-01",
+});
+```
+
+---
+
+### `timeInput(name, params)`
+
+Creates a time-only input field.
+
+```javascript
+composer.timeInput(name, params)
+```
+
+<ParamField path="name" type="string" required>
+  The field name used as the form data key.
+</ParamField>
+
+<ParamField body="placeholder" type="string">
+  Sets the `placeholder` attribute.
+</ParamField>
+
+<ParamField body="min" type="string">
+  Minimum allowed time in `"HH:mm"` format.
+</ParamField>
+
+<ParamField body="max" type="string">
+  Maximum allowed time in `"HH:mm"` format.
+</ParamField>
+
+<ParamField body="step" type="string">
+  The stepping interval.
+</ParamField>
+
+<ParamField body="value" type="string">
+  Pre-selected time in `"HH:mm"` format.
+</ParamField>
+
+**Example**
+
+```javascript
+composer.timeInput("preferredTime", {
+  question: "Preferred contact time",
+  min: "09:00",
+  max: "17:00",
+});
+```
+
+---
+
+### `fileInput(name, params)`
+
+Creates a file upload field.
+
+```javascript
+composer.fileInput(name, params)
+```
+
+<ParamField path="name" type="string" required>
+  The field name used as the form data key.
+</ParamField>
+
+<ParamField body="sizeLimit" type="number" default="10">
+  Maximum file size in MB.
+</ParamField>
+
+<ParamField body="imageOnly" type="true">
+  When set, only image files are accepted.
+</ParamField>
+
+<ParamField body="currentFile" type="string">
+  The current file that exists in the database. Use a full URL for best results (e.g., `"https://example.s3.com/photo.png"`). Displays a preview of the existing file.
+</ParamField>
+
+**Template output**
+
+```
+resume* = FileInput(
+	| question = Upload your resume
+	| required
+	| sizelimit = 5
+)
+```
+
+**Example**
+
+```javascript
+composer.fileInput("resume", {
+  question: "Upload your resume",
+  required: true,
+  sizeLimit: 5,
+});
+
+composer.fileInput("avatar", {
+  question: "Profile photo",
+  imageOnly: true,
+  currentFile: "https://example.s3.com/avatar.png",
+});
+```
+
+---
+
+## Slide methods
+
+### `slide(params)`
+
+Inserts a slide separator (`---` by default) and optional slide-level directives. Call this method between sections of your form to create a new slide.
+
+```javascript
+composer.slide(params?)
+```
+
+<ParamField body="jumpCondition" type="string">
+  A Nunjucks condition expression. The slide is shown only when this evaluates to `true` (logic jump). Example: `"plan == 'enterprise'"`.
+</ParamField>
+
+<ParamField body="pageProgress" type="string">
+  Progress indicator shown at the top of this slide (e.g., `"50%"` or `"1/2"`).
+</ParamField>
+
+<ParamField body="buttonAlignment" type='"start" | "center" | "end" | "stretch"'>
+  Alignment of the CTA button on this slide, overriding the global setting.
+</ParamField>
+
+<ParamField body="post" type="true">
+  When set, posts form data up to this slide when the user advances to the next one.
+</ParamField>
+
+<ParamField body="disablePrevious" type="true">
+  When set, disables the previous button on this slide.
+</ParamField>
+
+**Template output**
+
+```
+---
+-> plan == 'enterprise'
+|> 50%
+=| center
+>> post
+<< disable
+```
+
+**Example**
+
+```javascript
+// Simple slide separator
+composer.slide();
+
+// Slide with a logic jump (only shown when 'plan' equals 'enterprise')
+composer.slide({
+  jumpCondition: "plan == 'enterprise'",
+  pageProgress: "75%",
+  post: true,
+});
+```
+
+---
+
+### `startSlide(params)`
+
+Creates a start slide — the introductory slide that precedes the first form slide.
+
+```javascript
+composer.startSlide(params?)
+```
+
+<ParamField body="buttonText" type="string">
+  Custom text for the start button. Defaults to the localized "Start" translation.
+</ParamField>
+
+<ParamField body="buttonAlignment" type='"start" | "center" | "end" | "stretch"'>
+  Alignment of the start button on this slide.
+</ParamField>
+
+**Template output**
+
+```
+---
+-> start -> Let's begin
+=| center
+```
+
+**Example**
+
+```javascript
+composer.startSlide({
+  buttonText: "Let's begin",
+  buttonAlignment: "center",
+});
+```
+
+---
+
+### `endSlide(params)`
+
+Creates an end slide — the final slide shown after the form is submitted.
+
+```javascript
+composer.endSlide(params?)
+```
+
+<ParamField body="redirectUrl" type="string">
+  URL to redirect the user to when they reach the end slide.
+</ParamField>
+
+**Template output**
+
+```
+---
+-> end -> https://example.com/thank-you
+```
+
+**Example**
+
+```javascript
+composer.endSlide({
+  redirectUrl: "https://example.com/thank-you",
+});
+```
+
+---
+
+## Content methods
+
+The `Composer` also provides methods for adding free-form content to your template.
+
+### `free(content)`
+
+Appends a raw string directly to the template. Use this for any Markdown or template syntax not covered by other methods.
+
+```javascript
+composer.free("## Welcome\n\nPlease fill out the form below.")
+```
+
+### `p(content, params?)`
+
+Appends a paragraph.
+
+```javascript
+composer.p("Please read our terms before continuing.")
+```
+
+### `h1(content, params?)` – `h6(content, params?)`
+
+Appends a heading at the given level.
+
+```javascript
+composer.h1("Contact us")
+composer.h2("Personal details")
+```
+
+### `ul(items, params?)`
+
+Appends an unordered list.
+
+```javascript
+composer.ul(["First item", "Second item", "Third item"])
+```
+
+### `ol(items, params?)`
+
+Appends an ordered list.
+
+```javascript
+composer.ol(["Step one", "Step two", "Step three"])
+```
+
+### `blockquote(content, params?)`
+
+Appends a blockquote.
+
+```javascript
+composer.blockquote("Your privacy is important to us.")
+```
+
+### `code(content, params?)`
+
+Appends a fenced code block.
+
+```javascript
+composer.code('const x = 1;', { language: "javascript" })
+```
+
+### `hr()`
+
+Appends a horizontal rule (uses `***` when the slide delimiter is `---`, or `---` otherwise, to avoid conflicts).
+
+### `divStart(params?)` / `divEnd()`
+
+Opens and closes a `:::` division. Optionally accepts `bind` (an array of field names) to reactively re-render the division when those fields change.
+
+```javascript
+composer.divStart({ bind: ["name"] })
+composer.p("Hello, {{ name }}!")
+composer.divEnd()
+```
+
+### `div(content, params?)`
+
+Creates a complete `:::` division with content in a single call.
+
+```javascript
+composer.div("Hello, {{ name }}!", { bind: ["name"] })
+```
+
+### `dataBlock(data)`
+
+Appends a JSON `data` code block used to define template variables.
+
+```javascript
+composer.dataBlock({ greeting: "Hello", threshold: 10 })
+```
+
+---
+
+## Complete example
+
+```javascript
+import { Composer, Formsmd } from "formsmd";
+
+const composer = new Composer({
+  title: "Customer feedback",
+  postUrl: "/api/feedback",
+  localization: "en",
+});
+
+// Start slide
+composer.startSlide({ buttonText: "Start survey" });
+composer.h1("We'd love your feedback");
+composer.p("This takes about 2 minutes.");
+
+// Slide 1 — contact info
+composer.slide();
+composer.textInput("name", { question: "Your name", required: true });
+composer.emailInput("email", { question: "Your email", required: true });
+
+// Slide 2 — rating
+composer.slide({ pageProgress: "50%" });
+composer.ratingInput("rating", {
+  question: "How would you rate your experience?",
+  required: true,
+  outOf: 5,
+});
+composer.textInput("comments", {
+  question: "Any additional comments?",
+  multiline: true,
+});
+
+// End slide
+composer.slide({ pageProgress: "100%", post: true });
+composer.endSlide();
+
+// Render the form
+const formsmd = new Formsmd(composer.template, document.getElementById("form-container"));
+formsmd.init();
+```

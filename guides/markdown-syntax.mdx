@@ -1,0 +1,290 @@
+---
+title: "Markdown syntax"
+description: "Learn the Markdown-inspired template syntax for defining Forms.md forms."
+---
+
+Forms.md uses a Markdown-inspired template syntax. A template is a plain text file (`.md`) that contains settings, slides, and form fields. This page covers every construct you need to build a complete form.
+
+## Settings block
+
+Settings are declared at the top of the template. Each setting is a line that starts with `#!` followed by a key-value pair:
+
+```md
+#! id = my-form
+#! post-url = /api/submit
+#! title = Onboarding Survey
+#! localization = en
+#! color-scheme = light
+```
+
+Settings lines can appear anywhere in the template—they are extracted and processed before rendering—but conventionally they go at the top.
+
+### Dual values for light/dark mode
+
+Several visual settings accept two values separated by `||`. The first value applies in light mode and the second in dark mode:
+
+```md
+#! accent = #1e3799 || #8ab4f8
+#! background-color = #ffffff || #141414
+#! color = #000000 || #f0f0f0
+```
+
+Settings that support dual values: `accent`, `accent-foreground`, `background-color`, `color`, `background-image`, `backdrop-opacity`, and `brand`.
+
+---
+
+## Slide separator
+
+Slides are separated by `---` (the default). Use the `slide-delimiter` setting to change it:
+
+```md
+#! slide-delimiter = ***
+```
+
+Every `---` (or your custom delimiter) in the template body starts a new slide.
+
+---
+
+## Slide directives
+
+Directives are written immediately after the slide separator, one per line. They control the behavior of that specific slide.
+
+<ParamField path="-> condition" type="jump condition">
+  Shows this slide only when the given condition is `true`. Uses Nunjucks expression syntax and references form field values by name.
+
+  ```md
+  ---
+  -> referralSource == 'Recommendation'
+  ```
+</ParamField>
+
+<ParamField path="|> value" type="page progress">
+  Sets the progress indicator for this slide. Accepts a percentage or a fraction:
+
+  ```md
+  |> 50%
+  |> 2/4
+  ```
+</ParamField>
+
+<ParamField path="=| alignment" type="button alignment">
+  Sets the horizontal alignment of the CTA button on this slide. Accepted values: `start`, `center`, `end`, `stretch`.
+
+  ```md
+  =| center
+  ```
+</ParamField>
+
+<ParamField path=">> post" type="post on next">
+  Posts form data collected up to this slide when the user clicks Next.
+
+  ```md
+  >> post
+  ```
+</ParamField>
+
+<ParamField path="<< disable" type="disable previous">
+  Disables the Previous button on this slide so the user cannot go back.
+
+  ```md
+  << disable
+  ```
+</ParamField>
+
+Multiple directives can be combined on the same slide:
+
+```md
+---
+-> referralSource == 'Recommendation'
+|> 75%
+>> post
+<< disable
+```
+
+---
+
+## Start slide
+
+The start slide is a special slide that shows a "Start" button before the form questions begin. Add `-> start` after the slide separator:
+
+```md
+-> start
+```
+
+To customize the button text, append `->` followed by your text:
+
+```md
+-> start -> Begin survey
+```
+
+You can also set button alignment on the start slide:
+
+```md
+-> start -> Let's go
+=| center
+```
+
+---
+
+## End slide
+
+The end slide is shown after the form is submitted. Add `-> end` after the slide separator:
+
+```md
+---
+-> end
+```
+
+To redirect the user to a URL after reaching the end slide, append `->` followed by the URL:
+
+```md
+---
+-> end -> https://example.com/thank-you
+```
+
+---
+
+## Form field syntax
+
+Form fields follow this pattern:
+
+```
+fieldName = FieldType(
+    | question = Your question here
+    | description = Optional helper text
+    | ...other params...
+)
+```
+
+The `|` character is the default field delimiter (configurable via `form-delimiter`). Params are indented with a tab.
+
+### Required fields
+
+Append `*` to the field name to make the field required:
+
+```md
+email* = EmailInput(
+    | question = What is your email address?
+)
+```
+
+### Field attributes
+
+Prepend a bracketed attribute block `[...]` before the field definition to add an HTML `id`, CSS class names, or arbitrary HTML attributes:
+
+```md
+[#my-id .highlight data-custom="value"]
+email* = EmailInput(
+    | question = What is your email address?
+)
+```
+
+- `#id` sets the element's `id`
+- `.className` adds a CSS class
+- `attr="value"` sets any HTML attribute
+
+---
+
+## Display conditions
+
+Wrap one or more fields in a conditional block to show them only when a condition is met. The wrapper declares which field names the condition depends on, and uses Nunjucks `{% if %}` syntax:
+
+```md
+::: [{$ position $}]
+{% if position == 'Other' %}
+positionOther* = TextInput(
+    | question = Please describe your position
+    | labelStyle = classic
+)
+{% endif %}
+:::
+```
+
+For multiple dependencies:
+
+```md
+::: [{$ fieldA fieldB $}]
+{% if fieldA == 'yes' and fieldB == 'yes' %}
+conditionalField = TextInput(
+    | question = Both conditions met
+)
+{% endif %}
+:::
+```
+
+---
+
+## Available field types
+
+| Type | Description |
+|------|-------------|
+| `TextInput` | Single or multi-line text |
+| `EmailInput` | Email address |
+| `URLInput` | URL |
+| `TelInput` | Telephone number with country code |
+| `PasswordInput` | Password (masked) |
+| `NumberInput` | Numeric value |
+| `SelectBox` | Dropdown select |
+| `ChoiceInput` | Radio buttons or checkboxes |
+| `PictureChoice` | Image-based choices |
+| `RatingInput` | Star/heart rating |
+| `OpinionScale` | NPS-style numeric scale |
+| `DatetimeInput` | Date and time |
+| `DateInput` | Date only |
+| `TimeInput` | Time only |
+| `FileInput` | File upload |
+
+---
+
+## Complete multi-slide example
+
+The following template demonstrates settings, a start slide, multiple form slides with directives, display conditions, and an end slide:
+
+```md
+#! id = onboarding-form
+#! post-url = /api/onboard
+#! title = Onboarding Survey
+#! localization = en
+#! color-scheme = light
+#! accent = #1e3799 || #8ab4f8
+#! page-progress = show
+
+-> start -> Begin
+
+---
+|> 25%
+
+position* = ChoiceInput(
+    | question = What's your position?
+    | choices = Product Manager, Software Engineer, Founder, Other
+)
+
+::: [{$ position $}]
+{% if position == 'Other' %}
+positionOther* = TextInput(
+    | question = Other
+    | labelStyle = classic
+)
+{% endif %}
+:::
+
+---
+|> 50%
+
+referralSource* = ChoiceInput(
+    | question = How did you hear about us?
+    | choices = News, Search Engine, Social Media, Recommendation
+)
+
+---
+-> referralSource == 'Recommendation'
+|> 75%
+
+recommender = EmailInput(
+    | question = Who recommended you?
+    | description = We may reach out to offer them a discount.
+)
+
+---
+-> end
+```

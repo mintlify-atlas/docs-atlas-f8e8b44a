@@ -1,0 +1,312 @@
+---
+title: "Theming"
+description: "Customize colors, fonts, layout, and dark mode for your Forms.md forms."
+---
+
+Forms.md is fully themeable through settings in the template and through options passed to the `Formsmd` constructor. This page covers every theming knob available.
+
+---
+
+## Colors
+
+### `accent`
+
+The primary color used on buttons, active form fields, and interactive elements. Accepts an HTML color name, hex code, or RGB value.
+
+```md
+#! accent = #1e3799
+```
+
+### `accentForeground`
+
+The text color rendered on top of the `accent` background—for example, the label inside the Next button.
+
+```md
+#! accent-foreground = #ffffff
+```
+
+### `backgroundColor`
+
+The `background-color` of the entire page.
+
+```md
+#! background-color = #f5f5f5
+```
+
+### `color`
+
+The default text `color` for all content on the page.
+
+```md
+#! color = #1a1a1a
+```
+
+---
+
+## Light / dark mode dual values
+
+Settings that accept color values (and a few others) support **two values separated by `||`**. The first value is used in light mode; the second in dark mode:
+
+```md
+#! accent = #1e3799 || #8ab4f8
+#! accent-foreground = #ffffff || #000000
+#! background-color = #ffffff || #141414
+#! color = #000000 || #f0f0f0
+#! background-image = url('/bg-light.png') || url('/bg-dark.png')
+#! backdrop-opacity = 0.3 || 0.6
+#! brand = ![Logo](https://example.com/logo-light.png) || ![Logo](https://example.com/logo-dark.png)
+```
+
+Settings that support dual values: `accent`, `accent-foreground`, `background-color`, `color`, `background-image`, `backdrop-opacity`, and `brand`.
+
+---
+
+## Color scheme
+
+### `colorScheme`
+
+Sets the default (initial) color scheme. Accepted values: `light` (default), `dark`.
+
+```md
+#! color-scheme = dark
+```
+
+### `colorSchemeToggle`
+
+Set to `show` to render a toggle button in the footer that lets users switch between light and dark mode.
+
+```md
+#! color-scheme-toggle = show
+```
+
+### `colorSchemeScope`
+
+Controls where the user's color scheme preference is persisted. `domain-wide` (default) shares the preference across all pages on the domain. `isolate` stores it per-page.
+
+```md
+#! color-scheme-scope = isolate
+```
+
+---
+
+## Background image
+
+### `backgroundImage`
+
+Sets a CSS `background-image` for the page. Accepts any valid CSS `background-image` value.
+
+```md
+#! background-image = url('https://example.com/hero.jpg')
+```
+
+### `backdropOpacity`
+
+Overlays the `background-color` on top of the background image at the specified opacity. Accepts a number or percentage.
+
+```md
+#! backdrop-opacity = 0.5
+```
+
+---
+
+## Branding
+
+### `brand`
+
+Adds a logo image to the header in the top-left corner. Must be a valid Markdown image.
+
+```md
+#! brand = ![Acme Corp](https://example.com/logo.png)
+```
+
+Supports dual values for separate light/dark logos:
+
+```md
+#! brand = ![Acme](https://example.com/logo-dark.png) || ![Acme](https://example.com/logo-light.png)
+```
+
+---
+
+## Typography
+
+### `fontFamily`
+
+Sets the `font-family` for all text on the page.
+
+```md
+#! font-family = 'Inter', sans-serif
+```
+
+### `fontImportUrl`
+
+A URL used in a CSS `@import` to load a custom font (e.g. from Google Fonts).
+
+```md
+#! font-import-url = https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap
+```
+
+Combine with `font-family` to activate the imported font:
+
+```md
+#! font-import-url = https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap
+#! font-family = 'Inter', sans-serif
+```
+
+### `fontSize`
+
+Scales all font sizes on the page. `sm` makes everything smaller; `lg` makes everything larger.
+
+```md
+#! font-size = sm
+```
+
+---
+
+## Shape and style
+
+### `rounded`
+
+Controls the border-radius of buttons and UI elements.
+
+- `none` — removes all rounding (square corners)
+- `pill` — fully rounded/pill-shaped buttons
+
+```md
+#! rounded = pill
+```
+
+### `formStyle`
+
+Set to `classic` to give form fields a traditional bordered appearance.
+
+```md
+#! form-style = classic
+```
+
+### `labelStyle`
+
+Set to `classic` to render the question and description of form fields at a smaller size (like a traditional form label).
+
+```md
+#! label-style = classic
+```
+
+### `fieldSize`
+
+Set to `sm` to reduce the size of all form field inputs.
+
+```md
+#! field-size = sm
+```
+
+---
+
+## Layout
+
+### `verticalAlignment`
+
+By default, slide content is vertically centered. Set to `start` to align content to the top of the slide instead.
+
+```md
+#! vertical-alignment = start
+```
+
+### `buttonAlignment`
+
+Sets the default horizontal alignment of CTA buttons across all slides. Accepted values: `center`, `end`, `stretch`.
+
+```md
+#! button-alignment = stretch
+```
+
+Override per slide with the `=| alignment` slide directive.
+
+---
+
+## Visibility controls
+
+### `header`
+
+- `hide` — hides the header entirely
+- `show` — shows the header
+- `align` — shows the header and aligns its content with the slide content
+
+```md
+#! header = hide
+```
+
+### `footer`
+
+- `hide` — hides the footer
+- `show` — shows the footer
+
+```md
+#! footer = hide
+```
+
+### `pageProgress`
+
+- `hide` — hides the progress bar
+- `show` — shows and enables the progress bar
+- `decorative` — shows the bar but makes it non-functional (decorative only)
+
+```md
+#! page-progress = show
+```
+
+### `slideControls`
+
+- `hide` — hides the Next / Previous navigation buttons
+- `show` — shows the navigation buttons
+
+```md
+#! slide-controls = show
+```
+
+---
+
+## JavaScript theme options
+
+When using the `Formsmd` class, pass `themeLight` and `themeDark` objects to set colors programmatically. These are applied before template settings, so `#!` settings in the template can still override them.
+
+```js
+const formsmd = new Formsmd(template, container, {
+  themeLight: {
+    accent: "#1e3799",
+    accentForeground: "#ffffff",
+    backgroundColor: "#ffffff",
+    color: "#000000",
+  },
+  themeDark: {
+    accent: "#8ab4f8",
+    accentForeground: "#000000",
+    backgroundColor: "#141414",
+    color: "#f0f0f0",
+  },
+  colorScheme: "light",
+});
+```
+
+Each theme object accepts: `accent`, `accentForeground`, `backgroundColor`, and `color`.
+
+---
+
+## Complete theming example
+
+```md
+#! id = branded-form
+#! title = Contact Us
+#! color-scheme = light
+#! color-scheme-toggle = show
+#! accent = #6c3fc5 || #c4a0f9
+#! accent-foreground = #ffffff || #000000
+#! background-color = #fafafa || #181818
+#! color = #111111 || #eeeeee
+#! brand = ![Acme](https://example.com/logo.png)
+#! font-import-url = https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap
+#! font-family = 'Inter', sans-serif
+#! rounded = pill
+#! button-alignment = stretch
+#! page-progress = show
+#! vertical-alignment = start
+```

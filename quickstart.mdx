@@ -1,80 +1,305 @@
 ---
-title: "Quickstart"
-description: "Start building awesome documentation in minutes"
+title: "Quick start"
+description: "Build your first multi-step form with Forms.md in under 5 minutes."
 ---
 
-## Get started in three steps
+This guide walks you through building a complete multi-step onboarding form using the JavaScript API. By the end you will have a form that collects a user's role, how they found you, and — conditionally — who referred them, then submits everything to your API.
 
-Get your documentation site running locally and make your first customization.
+## Install
 
-### Step 1: Set up your local environment
+<CodeGroup>
 
-<AccordionGroup>
-  <Accordion icon="copy" title="Clone your docs locally">
-    During the onboarding process, you created a GitHub repository with your docs content if you didn't already have one. You can find a link to this repository in your [dashboard](https://dashboard.mintlify.com).
-    
-    To clone the repository locally so that you can make and preview changes to your docs, follow the [Cloning a repository](https://docs.github.com/en/repositories/creating-and-managing-repositories/cloning-a-repository) guide in the GitHub docs.
-  </Accordion>
-  <Accordion icon="rectangle-terminal" title="Start the preview server">
-    1. Install the Mintlify CLI: `npm i -g mint`
-    2. Navigate to your docs directory and run: `mint dev`
-    3. Open `http://localhost:3000` to see your docs live!
-    
-    <Tip>Your preview updates automatically as you edit files.</Tip>
-  </Accordion>
-</AccordionGroup>
+```bash npm
+npm install formsmd
+```
 
-### Step 2: Deploy your changes
+```bash yarn
+yarn add formsmd
+```
 
-<AccordionGroup>
-  <Accordion icon="github" title="Install our GitHub app">
-    Install the Mintlify GitHub app from your [dashboard](https://dashboard.mintlify.com/settings/organization/github-app).
-    
-    Our GitHub app automatically deploys your changes to your docs site, so you don't need to manage deployments yourself.
-</Accordion>
-<Accordion icon="palette" title="Update your site name and colors">
-    For a first change, let's update the name and colors of your docs site.
+```bash pnpm
+pnpm add formsmd
+```
 
-    1. Open `docs.json` in your editor.
-    2. Change the `"name"` field to your project name.
-    3. Update the `"colors"` to match your brand.
-    4. Save and see your changes instantly at `http://localhost:3000`.
+</CodeGroup>
 
-    <Tip>Try changing the primary color to see an immediate difference!</Tip>
-  </Accordion>
-</AccordionGroup>
+## Build the form
 
-### Step 3: Go live
+<Steps>
 
-<Accordion icon="rocket" title="Publish your docs">
-  1. Commit and push your changes.
-  2. Your docs will update and be live in moments!
-</Accordion>
+<Step title="Import the CSS and classes">
+
+Import the Forms.md stylesheet and the two classes you need. For right-to-left languages, import `formsmd.rtl.min.css` instead.
+
+```javascript
+import "formsmd/dist/css/formsmd.min.css";
+import { Composer, Formsmd } from "formsmd";
+```
+
+</Step>
+
+<Step title="Create a Composer instance">
+
+`Composer` accepts a settings object. At minimum, pass an `id` and the `postUrl` where responses will be sent.
+
+```javascript
+const composer = new Composer({
+  id: "onboarding-form",
+  postUrl: "/api/onboard",
+});
+```
+
+The `id` is used to scope local storage keys and URL parameters so multiple forms on the same page do not conflict.
+
+</Step>
+
+<Step title="Add fields to the first slide">
+
+Call field methods on the composer. The first argument is the field name (used as the key in the submitted data). The second argument is a params object. Append `*` by setting `required: true`.
+
+```javascript
+// Radio buttons — user picks exactly one position
+composer.choiceInput("position", {
+  question: "What's your position?",
+  choices: ["Product Manager", "Software Engineer", "Founder", "Other"],
+  required: true,
+});
+
+// Text field that appears only when "Other" is selected
+composer.textInput("positionOther", {
+  question: "Other",
+  required: true,
+  labelStyle: "classic",
+  displayCondition: {
+    dependencies: ["position"],
+    condition: "position == 'Other'",
+  },
+});
+```
+
+The `displayCondition` object has two keys: `dependencies` lists the field names the condition reads, and `condition` is the expression that must be truthy for the field to be shown.
+
+</Step>
+
+<Step title="Add a slide boundary">
+
+Call `composer.slide()` to end the current slide and begin a new one. Pass `pageProgress` to show a progress indicator at the top of the slide.
+
+```javascript
+composer.slide({ pageProgress: "50%" });
+```
+
+All fields added after this call belong to the next slide.
+
+</Step>
+
+<Step title="Add fields to the second slide">
+
+```javascript
+composer.choiceInput("referralSource", {
+  question: "How did you hear about us?",
+  choices: ["News", "Search Engine", "Social Media", "Recommendation"],
+  required: true,
+});
+```
+
+</Step>
+
+<Step title="Add a conditional slide boundary">
+
+The `jumpCondition` on a slide boundary means the slide that follows is only shown when the condition is true. Here, the recommender email slide is skipped unless the user selected "Recommendation".
+
+```javascript
+composer.slide({
+  jumpCondition: "referralSource == 'Recommendation'",
+  pageProgress: "75%",
+});
+```
+
+</Step>
+
+<Step title="Add fields to the conditional slide">
+
+```javascript
+composer.emailInput("recommender", {
+  question: "Who recommended you?",
+  description: "We may be able to reach out to them and provide a discount.",
+});
+```
+
+</Step>
+
+<Step title="Initialize Formsmd">
+
+Pass `composer.template` to `Formsmd` along with the container element and any runtime options. Call `.init()` to render the form.
+
+```javascript
+const formsmd = new Formsmd(
+  composer.template,
+  document.getElementById("onboarding-form-container"),
+  {
+    postHeaders: {
+      Authorization: `Bearer ${localStorage.getItem("token")}`,
+    },
+  }
+);
+formsmd.init();
+```
+
+`postHeaders` are merged into the `fetch` call made when the user submits the form. You can also pass `postData` to include extra fields that are not shown to the user.
+
+</Step>
+
+</Steps>
+
+## Complete example
+
+Here is the full code assembled in one block:
+
+```javascript
+import "formsmd/dist/css/formsmd.min.css";
+import { Composer, Formsmd } from "formsmd";
+
+const composer = new Composer({
+  id: "onboarding-form",
+  postUrl: "/api/onboard",
+});
+
+composer.choiceInput("position", {
+  question: "What's your position?",
+  choices: ["Product Manager", "Software Engineer", "Founder", "Other"],
+  required: true,
+});
+
+composer.textInput("positionOther", {
+  question: "Other",
+  required: true,
+  labelStyle: "classic",
+  displayCondition: {
+    dependencies: ["position"],
+    condition: "position == 'Other'",
+  },
+});
+
+composer.slide({ pageProgress: "50%" });
+
+composer.choiceInput("referralSource", {
+  question: "How did you hear about us?",
+  choices: ["News", "Search Engine", "Social Media", "Recommendation"],
+  required: true,
+});
+
+composer.slide({
+  jumpCondition: "referralSource == 'Recommendation'",
+  pageProgress: "75%",
+});
+
+composer.emailInput("recommender", {
+  question: "Who recommended you?",
+  description: "We may be able to reach out to them and provide a discount.",
+});
+
+const formsmd = new Formsmd(
+  composer.template,
+  document.getElementById("onboarding-form-container"),
+  {
+    postHeaders: {
+      Authorization: `Bearer ${localStorage.getItem("token")}`,
+    },
+  }
+);
+formsmd.init();
+```
+
+And the corresponding HTML container:
+
+```html
+<div id="onboarding-form-container"></div>
+```
+
+## Using the template syntax instead
+
+If you prefer to write forms as text files rather than using the JavaScript API, you can write the same form as a Markdown template and pass it as a string to `Formsmd` directly.
+
+```markdown
+#! id = onboarding-form
+#! post-url = /api/onboard
+
+position* = ChoiceInput(
+	| question = What's your position?
+	| choices = Product Manager, Software Engineer, Founder, Other
+)
+
+::: [{$ position $}]
+{% if position == 'Other' %}
+positionOther* = TextInput(
+	| question = Other
+	| label-style = classic
+)
+{% endif %}
+:::
+
+---
+|> 50%
+
+referralSource* = ChoiceInput(
+	| question = How did you hear about us?
+	| choices = News, Search Engine, Social Media, Recommendation
+)
+
+---
+-> referralSource == 'Recommendation'
+|> 75%
+
+recommender = EmailInput(
+	| question = Who recommended you?
+	| description = We may be able to reach out to them and provide a discount.
+)
+```
+
+```javascript
+import "formsmd/dist/css/formsmd.min.css";
+import { Formsmd } from "formsmd";
+
+const formsmd = new Formsmd(
+  template, // the string above, loaded however you like
+  document.getElementById("onboarding-form-container")
+);
+formsmd.init();
+```
+
+<Tip>
+  The `Composer` class generates this exact template syntax internally. Inspect `composer.template` after adding fields to see the raw output.
+</Tip>
+
+## Handling submission
+
+When the user reaches the final slide and submits, Forms.md sends a `POST` request to your `postUrl` with the form data as JSON. Your endpoint receives the field names as keys:
+
+```json
+{
+  "position": "Other",
+  "positionOther": "Designer",
+  "referralSource": "Recommendation",
+  "recommender": "alex@example.com"
+}
+```
+
+If your API returns field-level validation errors, Forms.md can display them inline. By default it reads `field` and `message` keys from each error object in the response. Configure these with the `errorFieldKey` and `errorMessageKey` options on `Formsmd`.
 
 ## Next steps
 
-Now that you have your docs running, explore these key features:
-
 <CardGroup cols={2}>
-
-<Card title="Write Content" icon="pen-to-square" href="/essentials/markdown">
-  Learn MDX syntax and start writing your documentation.
-</Card>
-
-<Card title="Customize style" icon="palette" href="/essentials/settings">
-  Make your docs match your brand perfectly.
-</Card>
-
-<Card title="Add code examples" icon="square-code" href="/essentials/code">
-  Include syntax-highlighted code blocks.
-</Card>
-
-<Card title="API documentation" icon="code" href="/api-reference/introduction">
-  Auto-generate API docs from OpenAPI specs.
-</Card>
-
+  <Card title="Installation" icon="box" href="/installation">
+    All install options including browser distribution files and RTL support.
+  </Card>
+  <Card title="Markdown syntax" icon="file-lines" href="/guides/markdown-syntax">
+    Learn the full template syntax for writing forms as text files.
+  </Card>
+  <Card title="JavaScript API" icon="code" href="/guides/javascript-api">
+    Every method on `Composer` and every option on `Formsmd`.
+  </Card>
+  <Card title="Theming" icon="palette" href="/guides/theming">
+    Customize colors, fonts, layout, and dark mode.
+  </Card>
 </CardGroup>
-
-<Note>
-  **Need help?** See our [full documentation](https://mintlify.com/docs) or join our [community](https://mintlify.com/community).
-</Note>

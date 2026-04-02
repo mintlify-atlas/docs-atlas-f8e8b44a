@@ -1,0 +1,158 @@
+---
+title: "Introduction"
+description: "Forms.md is a developer-first, open source Typeform alternative for building multi-step forms and surveys."
+---
+
+Forms.md (formerly Blocks.md) lets you build production-ready multi-step forms and surveys with minimal code. You can define forms using a Markdown-inspired template syntax or construct them programmatically with the JavaScript API. Either way, the result is a fully interactive, accessible, and themeable form rendered in your page.
+
+## Two ways to build forms
+
+### Markdown template syntax
+
+Write forms as plain text files using a syntax inspired by Markdown. Settings go at the top of the file prefixed with `#!`, form fields use a declarative syntax, and slides are separated by `---`.
+
+```markdown
+#! id = onboarding-form
+#! post-url = /api/onboard
+
+position* = ChoiceInput(
+	| question = What's your position?
+	| choices = Product Manager, Software Engineer, Founder, Other
+)
+
+---
+
+referralSource* = ChoiceInput(
+	| question = How did you hear about us?
+	| choices = News, Search Engine, Social Media, Recommendation
+)
+```
+
+This syntax is well-suited for static site generation, server-side rendering, and any scenario where you want to keep form definitions as text files separate from your application logic.
+
+### JavaScript API
+
+Use the `Composer` class to build a template programmatically, then pass it to `Formsmd` to render the form. This approach is ideal when your form structure depends on runtime data or when you need tight integration with your application code.
+
+```javascript
+import "formsmd/dist/css/formsmd.min.css";
+import { Composer, Formsmd } from "formsmd";
+
+const composer = new Composer({ id: "onboarding-form", postUrl: "/api/onboard" });
+
+composer.choiceInput("position", {
+  question: "What's your position?",
+  choices: ["Product Manager", "Software Engineer", "Founder", "Other"],
+  required: true,
+});
+
+const formsmd = new Formsmd(
+  composer.template,
+  document.getElementById("onboarding-form-container")
+);
+formsmd.init();
+```
+
+Both approaches produce the same output. The `Composer` generates the same template string that you would write by hand — you can inspect `composer.template` at any time to see exactly what it produced.
+
+## Core concepts
+
+### Slides
+
+A form is made up of one or more **slides**. Each slide is a screen the user sees before advancing to the next. In the template syntax, slides are separated by `---` (the default `slide-delimiter` setting). In the JavaScript API, you call `composer.slide()` to start a new slide.
+
+The first content before any `---` belongs to the first slide. You can attach metadata to each slide boundary — a `pageProgress` indicator, a `jumpCondition` for conditional logic, or a `post` flag to submit data incrementally.
+
+### Form fields
+
+Each slide contains one or more form fields. Fields are declared with a name, an optional `*` to mark them as required, a field type, and a set of parameters.
+
+Available field types:
+- `TextInput` — single-line or multiline text
+- `EmailInput` — email address with built-in validation
+- `URLInput` — URL with built-in validation
+- `TelInput` — telephone number with country code selector
+- `PasswordInput` — masked text input
+- `NumberInput` — numeric input with optional unit labels
+- `SelectBox` — dropdown with a list of options
+- `ChoiceInput` — radio buttons or checkboxes
+- `PictureChoice` — image-based choice grid
+- `RatingInput` — star, heart, or hearts rating
+- `OpinionScale` — NPS-style numeric scale
+- `DatetimeInput`, `DateInput`, `TimeInput` — date and time pickers
+- `FileInput` — file upload with size and type restrictions
+
+### Settings
+
+Page-level settings control appearance, behavior, and submission. In the template syntax they are lines starting with `#!`. In the JavaScript API they are passed as the first argument to `new Composer()`. Key settings include:
+
+| Setting | Default | Description |
+|---|---|---|
+| `id` | `""` | Identifier for the form. Scopes local storage and URL parameters. |
+| `postUrl` | — | URL that receives the POST request when the form is submitted. |
+| `slideDelimiter` | `"---"` | String that separates slides in the template. |
+| `formDelimiter` | `"\|"` | String that separates field parameters. |
+| `localization` | `"en"` | Language for built-in UI strings. |
+| `colorScheme` | `"light"` | Initial color scheme (`"light"` or `"dark"`). |
+| `cssPrefix` | `"fmd-"` | Prefix applied to all CSS class names. |
+| `page` | `"form-slides"` | Page layout (`"form-slides"`, `"slides"`, or `"single"`). |
+
+### Conditional logic
+
+Fields can be shown or hidden based on the current form data using a `displayCondition`. Slides can be skipped using a `jumpCondition`. Both use a simple expression language that references field names by their declared names.
+
+```javascript
+composer.textInput("positionOther", {
+  question: "Other",
+  required: true,
+  displayCondition: {
+    dependencies: ["position"],
+    condition: "position == 'Other'",
+  },
+});
+```
+
+## Key benefits
+
+**Privacy-focused.** Forms.md runs entirely in the browser. Responses go directly to your endpoint — no third-party servers receive your data.
+
+**Accessible.** The rendered output follows WCAG guidelines. Form fields use proper ARIA attributes, error messages are associated with their inputs via `aria-describedby`, and keyboard navigation is fully supported.
+
+**Localizable.** Built-in UI strings (button labels, validation messages, placeholders) are translated into 9 languages: English (`en`), Arabic (`ar`), Bengali (`bn`), German (`de`), Spanish (`es`), French (`fr`), Japanese (`ja`), Portuguese (`pt`), and Chinese (`zh`). Set the `localization` setting to switch languages. Use the `translate` helper to localize your own question text.
+
+**Themeable.** Light and dark modes are built in. You can override accent colors, background colors, text colors, font families, and more — either per-form via settings or globally via CSS custom properties under the `fmd-` prefix. A color scheme toggle can be enabled with `colorSchemeToggle = show`.
+
+**Open source.** Forms.md is licensed under Apache-2.0 and has no lock-in. Self-host it, fork it, or extend it.
+
+## Main exports
+
+The `formsmd` package exports three items from `src/index.js`:
+
+| Export | Type | Description |
+|---|---|---|
+| `Composer` | Class | Builds a form template programmatically. Use its field methods (`textInput`, `choiceInput`, etc.) and `slide()` to construct a template string, then read `composer.template`. |
+| `Formsmd` | Class | Renders a form template into a DOM container. Construct with a template string, a container element, and an options object, then call `.init()`. |
+| `translate` | Function | Given a `localization` code and an object mapping language codes to strings, returns the string for the active locale — or the first available string if the locale is not found. |
+
+```javascript
+import { Composer, Formsmd, translate } from "formsmd";
+```
+
+TypeScript type declarations are included at `types/index.d.ts` and are automatically resolved when you import the package.
+
+## Where to go next
+
+<CardGroup cols={2}>
+  <Card title="Quick start" icon="rocket" href="/quickstart">
+    Build a complete multi-step onboarding form in under 5 minutes.
+  </Card>
+  <Card title="Installation" icon="box" href="/installation">
+    Install via npm, or use the prebuilt browser distribution files.
+  </Card>
+  <Card title="Markdown syntax" icon="file-lines" href="/guides/markdown-syntax">
+    Learn the full template syntax for writing forms as text files.
+  </Card>
+  <Card title="JavaScript API" icon="code" href="/guides/javascript-api">
+    Explore every method on the `Composer` and `Formsmd` classes.
+  </Card>
+</CardGroup>

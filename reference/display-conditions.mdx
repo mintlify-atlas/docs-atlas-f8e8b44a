@@ -1,0 +1,254 @@
+---
+title: "Display conditions"
+description: "Conditionally show or hide form fields based on user responses."
+---
+
+Display conditions let you show or hide a form field based on the current values of other fields. When a dependency field changes, any field with a condition referencing it is re-evaluated immediately.
+
+## How display conditions work
+
+A display condition has two parts:
+
+1. **Dependencies** — the names of the fields whose values are watched
+2. **Condition** — an expression that evaluates to `true` (show the field) or `false` (hide it)
+
+Conditions use [Nunjucks](https://mozilla.github.io/nunjucks/) template syntax, which is close to JavaScript. Any valid Nunjucks boolean expression works.
+
+## Template syntax
+
+Wrap the field in a `:::` block with the dependency list and a Nunjucks `if` statement:
+
+```text
+::: [{$ dep1 dep2 $}]
+{% if condition %}
+fieldName = FieldType(
+  | question = ...
+)
+{% endif %}
+:::
+```
+
+- `{$ dep1 dep2 $}` — space-separated list of field names to watch
+- `{% if condition %}` / `{% endif %}` — Nunjucks conditional block wrapping the field definition
+- `:::` — opens and closes the reactive container
+
+**Example:**
+
+```text
+plan* = ChoiceInput(
+  | question = Which plan are you interested in?
+  | choices = Free, Pro
+)
+
+::: [{$ plan $}]
+{% if plan == 'Pro' %}
+teamSize* = NumberInput(
+  | question = How many people are on your team?
+)
+{% endif %}
+:::
+```
+
+## Composer API
+
+Pass a `displayCondition` object when creating any field:
+
+```javascript
+composer.numberInput("teamSize", {
+  question: "How many people are on your team?",
+  required: true,
+  displayCondition: {
+    dependencies: ["plan"],
+    condition: "plan == 'Pro'",
+  },
+});
+```
+
+<ParamField path="displayCondition.dependencies" type="string[]" required>
+  An array of field names whose values are watched. When any dependency changes, the condition is re-evaluated.
+
+  ```javascript
+  dependencies: ["plan", "country"]
+  ```
+</ParamField>
+
+<ParamField path="displayCondition.condition" type="string" required>
+  A Nunjucks expression that evaluates to `true` or `false`. The field is shown when `true`.
+
+  ```javascript
+  condition: "plan == 'Pro' and country == 'US'"
+  ```
+</ParamField>
+
+## Condition expression patterns
+
+### Equality
+
+```text
+{% if fieldName == 'value' %}
+```
+
+```javascript
+condition: "fieldName == 'value'"
+```
+
+### Inequality
+
+```text
+{% if fieldName != 'value' %}
+```
+
+```javascript
+condition: "fieldName != 'value'"
+```
+
+### AND
+
+```text
+{% if field1 == 'A' and field2 == 'B' %}
+```
+
+```javascript
+condition: "field1 == 'A' and field2 == 'B'"
+```
+
+### OR
+
+```text
+{% if field1 == 'A' or field1 == 'B' %}
+```
+
+```javascript
+condition: "field1 == 'A' or field1 == 'B'"
+```
+
+### Contains (for multiple-choice fields)
+
+When a `ChoiceInput` has `multiple` enabled, its value is an array. Use `in` to check if a value is selected:
+
+```text
+{% if 'Analytics' in selectedFeatures %}
+```
+
+```javascript
+condition: "'Analytics' in selectedFeatures"
+```
+
+### Numeric comparison
+
+```text
+{% if age >= 18 %}
+```
+
+```javascript
+condition: "age >= 18"
+```
+
+## Jump conditions on slides
+
+Slides also support conditions via the `-> condition` directive. A slide with a jump condition is skipped entirely if the condition is false.
+
+**Template syntax:**
+
+```text
+---
+-> referralSource == 'Recommendation'
+
+referralName = TextInput(
+  | question = Who referred you?
+)
+```
+
+**Composer API:**
+
+```javascript
+composer.slide({
+  jumpCondition: "referralSource == 'Recommendation'",
+});
+
+composer.textInput("referralName", {
+  question: "Who referred you?",
+});
+```
+
+Jump conditions reference form field names exactly like display conditions. They are evaluated when the user attempts to navigate to that slide.
+
+## Complete example
+
+This example shows a form with both a display condition (field level) and a jump condition (slide level).
+
+<CodeGroup>
+
+```text Template
+#! page = form-slides
+#! post-url = /api/survey
+
+referralSource* = ChoiceInput(
+  | question = How did you hear about us?
+  | choices = Advertisement, Recommendation, Search engine, Other
+)
+
+::: [{$ referralSource $}]
+{% if referralSource == 'Recommendation' %}
+referrerName = TextInput(
+  | question = Who recommended us?
+)
+{% endif %}
+:::
+
+---
+-> referralSource == 'Other'
+
+otherSource* = TextInput(
+  | question = Please tell us more about how you found us.
+)
+
+---
+-> end
+
+## Thank you!
+
+Your response has been submitted.
+```
+
+```javascript Composer API
+const composer = new Composer({
+  id: "survey",
+  postUrl: "/api/survey",
+});
+
+composer.choiceInput("referralSource", {
+  question: "How did you hear about us?",
+  choices: ["Advertisement", "Recommendation", "Search engine", "Other"],
+  required: true,
+});
+
+composer.textInput("referrerName", {
+  question: "Who recommended us?",
+  displayCondition: {
+    dependencies: ["referralSource"],
+    condition: "referralSource == 'Recommendation'",
+  },
+});
+
+composer.slide({
+  jumpCondition: "referralSource == 'Other'",
+});
+
+composer.textInput("otherSource", {
+  question: "Please tell us more about how you found us.",
+  required: true,
+});
+
+composer.endSlide();
+
+composer.free("## Thank you!\n\nYour response has been submitted.");
+```
+
+</CodeGroup>
+
+In this example:
+
+- The `referrerName` field only appears when the user selects `Recommendation`.
+- The slide containing `otherSource` is only shown when the user selects `Other`.
+- Both conditions reference `referralSource` and are re-evaluated whenever that field changes.

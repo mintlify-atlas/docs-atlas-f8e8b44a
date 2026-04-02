@@ -1,0 +1,232 @@
+---
+title: "Choice input"
+description: "Radio buttons, checkboxes, and picture choices for Forms.md."
+---
+
+Choice inputs let users select one or more options from a predefined list. Forms.md provides `ChoiceInput` (radio/checkbox) and `PictureChoice` (image-based selection).
+
+## ChoiceInput
+
+A list of choices rendered as radio buttons (single selection) or checkboxes (multiple selection).
+
+### Parameters
+
+<ParamField path="question" type="string" required>
+  The question shown above the choices.
+</ParamField>
+
+<ParamField path="choices" type="Array<string | { label: string, value?: string }>" required>
+  The list of choices. Each item is either a plain string (used as both label and value) or an object with a `label` and an optional `value`.
+</ParamField>
+
+<ParamField path="required" type="true">
+  When set, the user must select at least one choice. Append `*` to the field name in template syntax.
+</ParamField>
+
+<ParamField path="multiple" type="true">
+  Allows multiple selections (renders checkboxes instead of radio buttons).
+</ParamField>
+
+<ParamField path="horizontal" type="true">
+  Displays choices side by side horizontally.
+</ParamField>
+
+<ParamField path="hideFormText" type="true">
+  Hides the helper text shown below the choices.
+</ParamField>
+
+<ParamField path="checked" type="string[]">
+  Pre-selected choice values.
+</ParamField>
+
+<ParamField path="description" type="string">
+  Additional help text shown below the question.
+</ParamField>
+
+<ParamField path="fieldSize" type='"sm"'>
+  When set to `"sm"`, reduces font sizes for the question, description, and choices.
+</ParamField>
+
+<ParamField path="labelStyle" type='"classic"'>
+  Renders the question and description in a smaller, classic style.
+</ParamField>
+
+<ParamField path="disabled" type="true">
+  Disables all choices.
+</ParamField>
+
+<ParamField path="autofocus" type="true">
+  Focuses the first choice when the slide becomes active.
+</ParamField>
+
+<ParamField path="displayCondition" type="object">
+  Conditionally show this field.
+  <Expandable title="properties">
+    <ParamField path="dependencies" type="string[]" required>
+      Names of fields used in the condition.
+    </ParamField>
+    <ParamField path="condition" type="string" required>
+      Nunjucks expression that must evaluate to true.
+    </ParamField>
+  </Expandable>
+</ParamField>
+
+### Examples
+
+<Tabs>
+  <Tab title="Template syntax">
+    Single selection (radio buttons):
+    ```
+    role* = ChoiceInput(
+    	| question = What is your role?
+    	| choices = Designer, Engineer, Manager, Other
+    )
+    ```
+
+    Multiple selection (checkboxes):
+    ```
+    interests* = ChoiceInput(
+    	| question = What are your interests?
+    	| choices = Design, Engineering, Marketing, Sales
+    	| multiple
+    )
+    ```
+
+    With custom values:
+    ```
+    plan* = ChoiceInput(
+    	| question = Choose a plan
+    	| choices = "free" Free, "pro" Pro, "enterprise" Enterprise
+    	| checked = pro
+    )
+    ```
+
+    Horizontal layout:
+    ```
+    size* = ChoiceInput(
+    	| question = What size are you?
+    	| choices = S, M, L, XL
+    	| horizontal
+    )
+    ```
+  </Tab>
+  <Tab title="JavaScript API">
+    ```javascript
+    // Single selection
+    composer.choiceInput("role", {
+      question: "What is your role?",
+      required: true,
+      choices: ["Designer", "Engineer", "Manager", "Other"],
+    });
+
+    // Multiple selection
+    composer.choiceInput("interests", {
+      question: "What are your interests?",
+      required: true,
+      choices: ["Design", "Engineering", "Marketing", "Sales"],
+      multiple: true,
+    });
+
+    // With custom values
+    composer.choiceInput("plan", {
+      question: "Choose a plan",
+      required: true,
+      choices: [
+        { label: "Free", value: "free" },
+        { label: "Pro", value: "pro" },
+        { label: "Enterprise", value: "enterprise" },
+      ],
+      checked: ["pro"],
+    });
+    ```
+  </Tab>
+</Tabs>
+
+---
+
+## PictureChoice
+
+A grid of image-based choices. Each option displays an image with an optional label.
+
+### Parameters
+
+<ParamField path="question" type="string" required>
+  The question shown above the picture choices.
+</ParamField>
+
+<ParamField path="choices" type="Array<{ label: string, value?: string, image: string }>" required>
+  Each choice must have a `label`, an `image` URL, and an optional `value`. In template syntax, use `label && imageUrl` format.
+</ParamField>
+
+<ParamField path="required" type="true">
+  Makes selection required.
+</ParamField>
+
+<ParamField path="multiple" type="true">
+  Allows multiple picture choices to be selected.
+</ParamField>
+
+<ParamField path="supersize" type="true">
+  Renders larger images.
+</ParamField>
+
+<ParamField path="hideLabels" type="true">
+  Hides the text labels below each image.
+</ParamField>
+
+<ParamField path="hideFormText" type="true">
+  Hides the helper text shown below the choices.
+</ParamField>
+
+<ParamField path="checked" type="string[]">
+  Pre-selected choice values.
+</ParamField>
+
+### Examples
+
+<Tabs>
+  <Tab title="Template syntax">
+    ```
+    theme* = PictureChoice(
+    	| question = Choose a theme
+    	| choices = Light && https://example.com/light-theme.png, Dark && https://example.com/dark-theme.png
+    )
+    ```
+
+    With custom values:
+    ```
+    avatar* = PictureChoice(
+    	| question = Pick your avatar
+    	| choices = "avatar1" Robot && https://example.com/robot.png, "avatar2" Cat && https://example.com/cat.png
+    	| supersize
+    )
+    ```
+  </Tab>
+  <Tab title="JavaScript API">
+    ```javascript
+    composer.pictureChoice("theme", {
+      question: "Choose a theme",
+      required: true,
+      choices: [
+        { label: "Light", image: "https://example.com/light-theme.png" },
+        { label: "Dark", image: "https://example.com/dark-theme.png" },
+      ],
+    });
+
+    // With custom values and supersize
+    composer.pictureChoice("avatar", {
+      question: "Pick your avatar",
+      required: true,
+      choices: [
+        { label: "Robot", value: "avatar1", image: "https://example.com/robot.png" },
+        { label: "Cat", value: "avatar2", image: "https://example.com/cat.png" },
+      ],
+      supersize: true,
+    });
+    ```
+  </Tab>
+</Tabs>
+
+<Tip>
+  When using `multiple: true` with `PictureChoice`, the submitted value is an array of the selected choice values.
+</Tip>

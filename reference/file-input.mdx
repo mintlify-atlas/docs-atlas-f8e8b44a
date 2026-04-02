@@ -1,0 +1,122 @@
+---
+title: "File input"
+description: "File upload field for Forms.md."
+---
+
+`FileInput` renders a drag-and-drop file upload area. Users can click or drag a file to upload it. The field validates file size on the client before submission.
+
+## Parameters
+
+<ParamField path="question" type="string" required>
+  The question shown above the file upload area.
+</ParamField>
+
+<ParamField path="required" type="true">
+  Makes the field required. Append `*` to the field name in template syntax.
+</ParamField>
+
+<ParamField path="description" type="string">
+  Additional help text shown below the question.
+</ParamField>
+
+<ParamField path="sizeLimit" type="number">
+  Maximum file size in megabytes. Defaults to `10`. Files exceeding this limit trigger a client-side error before submission.
+</ParamField>
+
+<ParamField path="imageOnly" type="true">
+  When set, only image files are accepted (`image/*`). Non-image files dragged onto the field are rejected.
+</ParamField>
+
+<ParamField path="currentFile" type="string">
+  A URL to an existing file. When set, the upload area shows the current file so users know one already exists (useful in edit forms). Use a full URL for best results (e.g. `https://example.s3.com/file.pdf`).
+</ParamField>
+
+<ParamField path="fieldSize" type='"sm"'>
+  When set to `"sm"`, reduces font sizes.
+</ParamField>
+
+<ParamField path="labelStyle" type='"classic"'>
+  Renders the question and description in a smaller, classic style.
+</ParamField>
+
+<ParamField path="disabled" type="true">
+  Disables the file input.
+</ParamField>
+
+<ParamField path="displayCondition" type="object">
+  Conditionally show this field.
+  <Expandable title="properties">
+    <ParamField path="dependencies" type="string[]" required>Names of fields used in the condition.</ParamField>
+    <ParamField path="condition" type="string" required>Nunjucks expression that must evaluate to true.</ParamField>
+  </Expandable>
+</ParamField>
+
+## Examples
+
+<Tabs>
+  <Tab title="Template syntax">
+    Basic file upload:
+    ```
+    resume* = FileInput(
+    	| question = Upload your resume
+    	| sizelimit = 5
+    )
+    ```
+
+    Image-only upload:
+    ```
+    avatar = FileInput(
+    	| question = Upload a profile picture
+    	| imageonly
+    	| sizelimit = 2
+    )
+    ```
+
+    With existing file (edit mode):
+    ```
+    document = FileInput(
+    	| question = Update your document
+    	| currentfile = https://example.s3.com/current-document.pdf
+    )
+    ```
+  </Tab>
+  <Tab title="JavaScript API">
+    ```javascript
+    // Basic file upload
+    composer.fileInput("resume", {
+      question: "Upload your resume",
+      required: true,
+      sizeLimit: 5,
+    });
+
+    // Image-only
+    composer.fileInput("avatar", {
+      question: "Upload a profile picture",
+      imageOnly: true,
+      sizeLimit: 2,
+    });
+
+    // With existing file
+    composer.fileInput("document", {
+      question: "Update your document",
+      currentFile: "https://example.s3.com/current-document.pdf",
+    });
+    ```
+  </Tab>
+</Tabs>
+
+## Submission behavior
+
+By default, files are submitted as part of a `multipart/form-data` POST request.
+
+To send files as base64-encoded strings instead, set `sendFilesAsBase64: true` in the `Formsmd` options:
+
+```javascript
+const formsmd = new Formsmd(composer.template, container, {
+  sendFilesAsBase64: true,
+});
+```
+
+<Warning>
+  Base64 encoding significantly increases payload size. Only use `sendFilesAsBase64` if your server cannot handle `multipart/form-data`.
+</Warning>

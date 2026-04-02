@@ -1,0 +1,169 @@
+---
+title: "Localization"
+description: "Translate your Forms.md forms into multiple languages."
+---
+
+Forms.md has built-in support for multiple languages. Setting a locale automatically translates all UI strings—button labels, error messages, placeholders, and more. You can also provide your own translations for question text using the `translate` helper.
+
+---
+
+## Setting the locale
+
+Use the `localization` setting in your template:
+
+```md
+#! localization = es
+```
+
+This tells Forms.md to render all built-in UI text in Spanish.
+
+---
+
+## Supported languages
+
+The following locales are available out of the box:
+
+<ResponseField name="en" type="English (default)">
+  The default locale. Used as a fallback when a requested locale is not found.
+</ResponseField>
+
+<ResponseField name="ar" type="Arabic">
+  Arabic. Use with `#! dir = rtl` for right-to-left layout.
+</ResponseField>
+
+<ResponseField name="bn" type="Bengali">
+  Bengali (Bangla).
+</ResponseField>
+
+<ResponseField name="de" type="German">
+  German.
+</ResponseField>
+
+<ResponseField name="es" type="Spanish">
+  Spanish.
+</ResponseField>
+
+<ResponseField name="fr" type="French">
+  French.
+</ResponseField>
+
+<ResponseField name="ja" type="Japanese">
+  Japanese.
+</ResponseField>
+
+<ResponseField name="pt" type="Portuguese">
+  Portuguese.
+</ResponseField>
+
+<ResponseField name="zh" type="Chinese">
+  Chinese (Simplified).
+</ResponseField>
+
+In table form:
+
+| Code | Language |
+|------|----------|
+| `en` | English (default) |
+| `ar` | Arabic |
+| `bn` | Bengali |
+| `de` | German |
+| `es` | Spanish |
+| `fr` | French |
+| `ja` | Japanese |
+| `pt` | Portuguese |
+| `zh` | Chinese |
+
+---
+
+## Right-to-left (RTL) support
+
+For RTL languages like Arabic, set the `dir` setting to `rtl` and load the RTL CSS file:
+
+```md
+#! localization = ar
+#! dir = rtl
+```
+
+When using the RTL build, reference the `.rtl.min.css` stylesheet instead of the default one:
+
+```html
+<link rel="stylesheet" type="text/css"
+  href="path/to/formsmd/dist/css/formsmd.rtl.min.css" />
+```
+
+When using the CLI static site generator, the base.html template automatically selects the RTL CSS when `dir = rtl` is set in the template.
+
+---
+
+## Custom text with `translate`
+
+The `translate` helper function lets you provide per-locale text for your own question content when building forms programmatically with the `Composer` class.
+
+```ts
+translate(localization: string, translations: TranslationsType): string
+```
+
+`translations` is an object keyed by locale code. If the requested locale is not present, the function falls back to the first value in the object.
+
+```ts
+type TranslationsType = {
+  en?: string;
+  ar?: string;
+  bn?: string;
+  de?: string;
+  es?: string;
+  fr?: string;
+  ja?: string;
+  pt?: string;
+  zh?: string;
+}
+```
+
+### Example
+
+```js
+import { Composer, Formsmd, translate } from "formsmd";
+
+const locale = "fr";
+
+const composer = new Composer({
+  localization: locale,
+});
+
+composer.choiceInput("position", {
+  question: translate(locale, {
+    en: "What's your position?",
+    es: "¿Cuál es tu cargo?",
+    fr: "Quel est votre poste ?",
+    de: "Was ist Ihre Position?",
+  }),
+  choices: [
+    translate(locale, { en: "Product Manager", fr: "Chef de produit" }),
+    translate(locale, { en: "Software Engineer", fr: "Ingénieur logiciel" }),
+    translate(locale, { en: "Founder", fr: "Fondateur" }),
+    translate(locale, { en: "Other", fr: "Autre" }),
+  ],
+  required: true,
+});
+
+const formsmd = new Formsmd(
+  composer.template,
+  document.getElementById("form-container"),
+);
+formsmd.init();
+```
+
+<Note>
+  `translate` only applies to text you write in your own question content. Built-in UI strings (button labels, error messages, etc.) are automatically translated by the `localization` setting without any extra code.
+</Note>
+
+---
+
+## Fallback behavior
+
+If you pass a locale code that has no translation object registered, `translate` returns the first value in the translations object you provided. The built-in translations will fall back to `en`.
+
+```js
+// "pt" translations not provided → falls back to the first key ("en")
+translate("pt", { en: "Hello", de: "Hallo" }); // returns "Hello"
+```

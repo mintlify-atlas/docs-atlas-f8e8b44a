@@ -1,0 +1,106 @@
+{
+  "projectType": "sdk-library",
+  "projectName": "Forms.md",
+  "projectDescription": "A developer-first, open source Typeform alternative that lets you build multi-step forms and surveys using Markdown-inspired syntax with a JavaScript API.",
+  "theme": "luma",
+  "primaryColor": "#040404",
+  "lightColor": "#747474",
+  "darkColor": "#d2d2d2",
+  "navigation": {
+    "tabs": [
+      {
+        "tab": "Documentation",
+        "groups": [
+          {
+            "group": "Get Started",
+            "pages": [
+              "introduction",
+              "quickstart",
+              "installation"
+            ]
+          },
+          {
+            "group": "Guides",
+            "pages": [
+              "guides/markdown-syntax",
+              "guides/javascript-api",
+              "guides/theming",
+              "guides/localization",
+              "guides/google-sheets",
+              "guides/static-site-generator"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "Reference",
+        "groups": [
+          {
+            "group": "Form Fields",
+            "pages": [
+              "reference/text-input",
+              "reference/choice-input",
+              "reference/number-input",
+              "reference/select-box",
+              "reference/date-time-inputs",
+              "reference/file-input",
+              "reference/rating-opinion"
+            ]
+          },
+          {
+            "group": "Settings & Configuration",
+            "pages": [
+              "reference/settings",
+              "reference/slides",
+              "reference/display-conditions"
+            ]
+          },
+          {
+            "group": "JavaScript API",
+            "pages": [
+              "reference/composer-api",
+              "reference/formsmd-api",
+              "reference/cli"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "keyFeatures": [
+    "Markdown-inspired syntax for building multi-step forms and surveys",
+    "Programmatic form creation via the Composer JavaScript class",
+    "Privacy-focused with no external dependencies for data collection",
+    "Accessible and WCAG-compliant form fields out of the box",
+    "Localizable with built-in translations for 9+ languages",
+    "Fully themeable with light/dark mode support",
+    "Google Sheets integration for storing form responses",
+    "Static site generator CLI for deploying standalone form sites",
+    "Conditional logic with display conditions and slide jump conditions",
+    "Form state persistence via localStorage"
+  ],
+  "publicApiSurface": [
+    "Composer class (programmatic form builder)",
+    "Formsmd class (form renderer and controller)",
+    "translate() function (localization helper)",
+    "composer.textInput(name, params)",
+    "composer.emailInput(name, params)",
+    "composer.urlInput(name, params)",
+    "composer.telInput(name, params)",
+    "composer.passwordInput(name, params)",
+    "composer.numberInput(name, params)",
+    "composer.selectBox(name, params)",
+    "composer.choiceInput(name, params)",
+    "composer.pictureChoice(name, params)",
+    "composer.ratingInput(name, params)",
+    "composer.opinionScale(name, params)",
+    "composer.datetimeInput(name, params)",
+    "composer.dateInput(name, params)",
+    "composer.timeInput(name, params)",
+    "composer.fileInput(name, params)",
+    "composer.slide(params)",
+    "composer.startSlide(params)",
+    "composer.endSlide(params)",
+    "formsmd CLI (--input, --output, --static-dir-name flags)"
+  ]
+}

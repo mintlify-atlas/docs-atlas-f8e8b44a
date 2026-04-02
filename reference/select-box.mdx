@@ -1,0 +1,111 @@
+---
+title: "Select box"
+description: "Dropdown select box field for Forms.md."
+---
+
+`SelectBox` renders a native `<select>` dropdown. It is best suited for long lists of options where a `ChoiceInput` would take up too much vertical space.
+
+## Parameters
+
+<ParamField path="question" type="string" required>
+  The question shown above the select box.
+</ParamField>
+
+<ParamField path="options" type="Array<string | { label: string, value?: string }>" required>
+  The list of options. Each item is either a plain string (used as both the display label and submitted value) or an object with a `label` and an optional `value`.
+</ParamField>
+
+<ParamField path="required" type="true">
+  Makes the field required. Append `*` to the field name in template syntax.
+</ParamField>
+
+<ParamField path="placeholder" type="string">
+  A non-selectable placeholder option shown at the top of the list (e.g. `"Select a country"`). When set, no option is pre-selected by default.
+</ParamField>
+
+<ParamField path="selected" type="string">
+  The value of the option that should be pre-selected.
+</ParamField>
+
+<ParamField path="description" type="string">
+  Additional help text shown below the question.
+</ParamField>
+
+<ParamField path="fieldSize" type='"sm"'>
+  When set to `"sm"`, reduces font sizes.
+</ParamField>
+
+<ParamField path="labelStyle" type='"classic"'>
+  Renders the question and description in a smaller, classic style.
+</ParamField>
+
+<ParamField path="disabled" type="true">
+  Disables the select box.
+</ParamField>
+
+<ParamField path="autofocus" type="true">
+  Focuses the select box when the slide becomes active.
+</ParamField>
+
+<ParamField path="displayCondition" type="object">
+  Conditionally show this field.
+  <Expandable title="properties">
+    <ParamField path="dependencies" type="string[]" required>
+      Names of fields used in the condition.
+    </ParamField>
+    <ParamField path="condition" type="string" required>
+      Nunjucks expression that must evaluate to true.
+    </ParamField>
+  </Expandable>
+</ParamField>
+
+## Examples
+
+<Tabs>
+  <Tab title="Template syntax">
+    Basic select with plain strings:
+    ```
+    country* = SelectBox(
+    	| question = Where are you from?
+    	| placeholder = Select a country
+    	| options = United States, Canada, United Kingdom, Australia
+    )
+    ```
+
+    With custom values and a pre-selected option:
+    ```
+    timezone* = SelectBox(
+    	| question = What is your timezone?
+    	| options = "america_new_york" Eastern (UTC-5), "america_chicago" Central (UTC-6), "america_los_angeles" Pacific (UTC-8)
+    	| selected = america_new_york
+    )
+    ```
+  </Tab>
+  <Tab title="JavaScript API">
+    ```javascript
+    // Basic select
+    composer.selectBox("country", {
+      question: "Where are you from?",
+      required: true,
+      placeholder: "Select a country",
+      options: ["United States", "Canada", "United Kingdom", "Australia"],
+    });
+
+    // With custom values
+    composer.selectBox("timezone", {
+      question: "What is your timezone?",
+      required: true,
+      options: [
+        { label: "Eastern (UTC-5)", value: "america_new_york" },
+        { label: "Central (UTC-6)", value: "america_chicago" },
+        { label: "Pacific (UTC-8)", value: "america_los_angeles" },
+      ],
+      selected: "america_new_york",
+    });
+    ```
+  </Tab>
+</Tabs>
+
+<Tip>
+  Use `SelectBox` for long lists (countries, timezones, languages). For short lists of 2–6 items, `ChoiceInput` is usually a better experience.
+</Tip>

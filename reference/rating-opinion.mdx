@@ -1,0 +1,229 @@
+---
+title: "Rating and opinion scale"
+description: "Star ratings and numeric opinion scale fields for Forms.md."
+---
+
+Forms.md provides two fields for collecting numeric feedback: `RatingInput` (star/icon-based) and `OpinionScale` (numbered scale, ideal for NPS surveys).
+
+## RatingInput
+
+A visual rating field using star, heart, or hearts icons. Users click an icon to select a rating.
+
+### Parameters
+
+<ParamField path="question" type="string" required>
+  The question shown above the rating icons.
+</ParamField>
+
+<ParamField path="required" type="true">
+  Makes the field required. Append `*` to the field name in template syntax.
+</ParamField>
+
+<ParamField path="description" type="string">
+  Additional help text shown below the question.
+</ParamField>
+
+<ParamField path="outOf" type="number">
+  The number of rating options, between 1 and 10. Defaults to `5`.
+</ParamField>
+
+<ParamField path="icon" type='"star" | "heart" | "hearts"'>
+  The icon used for the rating. Defaults to `"star"`.
+</ParamField>
+
+<ParamField path="value" type="number">
+  A pre-selected rating value.
+</ParamField>
+
+<ParamField path="hideLabels" type="true">
+  Hides the numeric labels below the icons.
+</ParamField>
+
+<ParamField path="fieldSize" type='"sm"'>
+  When set to `"sm"`, reduces font sizes.
+</ParamField>
+
+<ParamField path="labelStyle" type='"classic"'>
+  Renders the question and description in a smaller, classic style.
+</ParamField>
+
+<ParamField path="disabled" type="true">
+  Disables the rating input.
+</ParamField>
+
+<ParamField path="displayCondition" type="object">
+  Conditionally show this field.
+  <Expandable title="properties">
+    <ParamField path="dependencies" type="string[]" required>Names of fields used in the condition.</ParamField>
+    <ParamField path="condition" type="string" required>Nunjucks expression that must evaluate to true.</ParamField>
+  </Expandable>
+</ParamField>
+
+### Examples
+
+<Tabs>
+  <Tab title="Template syntax">
+    Star rating (default):
+    ```
+    satisfaction* = RatingInput(
+    	| question = How satisfied are you with our service?
+    	| outof = 5
+    )
+    ```
+
+    Heart icons, out of 10:
+    ```
+    experience* = RatingInput(
+    	| question = How much did you enjoy your experience?
+    	| outof = 10
+    	| icon = heart
+    )
+    ```
+
+    With hidden labels:
+    ```
+    quality* = RatingInput(
+    	| question = Rate the quality
+    	| outof = 5
+    	| hidelabels
+    )
+    ```
+  </Tab>
+  <Tab title="JavaScript API">
+    ```javascript
+    // Star rating
+    composer.ratingInput("satisfaction", {
+      question: "How satisfied are you with our service?",
+      required: true,
+      outOf: 5,
+    });
+
+    // Heart icons
+    composer.ratingInput("experience", {
+      question: "How much did you enjoy your experience?",
+      required: true,
+      outOf: 10,
+      icon: "heart",
+    });
+    ```
+  </Tab>
+</Tabs>
+
+---
+
+## OpinionScale
+
+A numbered scale for collecting structured numeric feedback. Well-suited for NPS (Net Promoter Score) and Likert-scale questions.
+
+### Parameters
+
+<ParamField path="question" type="string" required>
+  The question shown above the scale.
+</ParamField>
+
+<ParamField path="required" type="true">
+  Makes the field required.
+</ParamField>
+
+<ParamField path="description" type="string">
+  Additional help text shown below the question.
+</ParamField>
+
+<ParamField path="startAt" type="0 | 1">
+  The starting number of the scale. Defaults to `0`.
+</ParamField>
+
+<ParamField path="outOf" type="number">
+  The maximum value of the scale, between 5 and 10. Defaults to `10`.
+</ParamField>
+
+<ParamField path="labelStart" type="string">
+  Label displayed at the start (low end) of the scale.
+</ParamField>
+
+<ParamField path="labelEnd" type="string">
+  Label displayed at the end (high end) of the scale.
+</ParamField>
+
+<ParamField path="hideLabelStart" type="true">
+  Hides the start label.
+</ParamField>
+
+<ParamField path="hideLabelEnd" type="true">
+  Hides the end label.
+</ParamField>
+
+<ParamField path="value" type="number">
+  A pre-selected value.
+</ParamField>
+
+<ParamField path="fieldSize" type='"sm"'>
+  When set to `"sm"`, reduces font sizes.
+</ParamField>
+
+<ParamField path="disabled" type="true">
+  Disables the opinion scale.
+</ParamField>
+
+<ParamField path="displayCondition" type="object">
+  Conditionally show this field.
+  <Expandable title="properties">
+    <ParamField path="dependencies" type="string[]" required>Names of fields used in the condition.</ParamField>
+    <ParamField path="condition" type="string" required>Nunjucks expression that must evaluate to true.</ParamField>
+  </Expandable>
+</ParamField>
+
+### Examples
+
+<Tabs>
+  <Tab title="Template syntax">
+    NPS-style question (0–10):
+    ```
+    nps* = OpinionScale(
+    	| question = How likely are you to recommend us to a friend?
+    	| startat = 0
+    	| outof = 10
+    	| labelstart = Not at all likely
+    	| labelend = Extremely likely
+    )
+    ```
+
+    Satisfaction scale (1–5):
+    ```
+    satisfaction* = OpinionScale(
+    	| question = How satisfied are you overall?
+    	| startat = 1
+    	| outof = 5
+    	| labelstart = Very dissatisfied
+    	| labelend = Very satisfied
+    )
+    ```
+  </Tab>
+  <Tab title="JavaScript API">
+    ```javascript
+    // NPS question
+    composer.opinionScale("nps", {
+      question: "How likely are you to recommend us to a friend?",
+      required: true,
+      startAt: 0,
+      outOf: 10,
+      labelStart: "Not at all likely",
+      labelEnd: "Extremely likely",
+    });
+
+    // Satisfaction scale
+    composer.opinionScale("satisfaction", {
+      question: "How satisfied are you overall?",
+      required: true,
+      startAt: 1,
+      outOf: 5,
+      labelStart: "Very dissatisfied",
+      labelEnd: "Very satisfied",
+    });
+    ```
+  </Tab>
+</Tabs>
+
+<Note>
+  The submitted value for both `RatingInput` and `OpinionScale` is a number. If no selection is made and the field is not required, the value is `null`.
+</Note>

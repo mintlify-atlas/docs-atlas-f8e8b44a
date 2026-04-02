@@ -1,0 +1,144 @@
+---
+title: "Number input"
+description: "Numeric input field for collecting numerical values in Forms.md."
+---
+
+`NumberInput` collects numeric values from users. It renders an `<input type="number">` with optional unit labels, min/max constraints, and step intervals.
+
+## Parameters
+
+<ParamField path="question" type="string" required>
+  The question shown above the input.
+</ParamField>
+
+<ParamField path="required" type="true">
+  Makes the field required. Append `*` to the field name in template syntax.
+</ParamField>
+
+<ParamField path="description" type="string">
+  Additional help text shown below the question.
+</ParamField>
+
+<ParamField path="placeholder" type="string">
+  Placeholder text shown inside the input when empty.
+</ParamField>
+
+<ParamField path="min" type="number">
+  The minimum allowed numeric value.
+</ParamField>
+
+<ParamField path="max" type="number">
+  The maximum allowed numeric value.
+</ParamField>
+
+<ParamField path="step" type="number">
+  The stepping interval. For example, `0.01` allows two decimal places.
+</ParamField>
+
+<ParamField path="unit" type="string">
+  Text displayed before the input as a unit label (e.g. `"$"`, `"€"`).
+</ParamField>
+
+<ParamField path="unitEnd" type="string">
+  Text displayed after the input as a unit label (e.g. `"kg"`, `"%"`).
+</ParamField>
+
+<ParamField path="value" type="number">
+  Default numeric value pre-filled in the input.
+</ParamField>
+
+<ParamField path="fieldSize" type='"sm"'>
+  When set to `"sm"`, reduces font sizes.
+</ParamField>
+
+<ParamField path="labelStyle" type='"classic"'>
+  Renders the question and description in a smaller, classic style.
+</ParamField>
+
+<ParamField path="disabled" type="true">
+  Disables the input.
+</ParamField>
+
+<ParamField path="autofocus" type="true">
+  Focuses the input when the slide becomes active.
+</ParamField>
+
+<ParamField path="displayCondition" type="object">
+  Conditionally show this field.
+  <Expandable title="properties">
+    <ParamField path="dependencies" type="string[]" required>
+      Names of fields used in the condition.
+    </ParamField>
+    <ParamField path="condition" type="string" required>
+      Nunjucks expression that must evaluate to true.
+    </ParamField>
+  </Expandable>
+</ParamField>
+
+## Examples
+
+<Tabs>
+  <Tab title="Template syntax">
+    Basic number input:
+    ```
+    age* = NumberInput(
+    	| question = How old are you?
+    	| min = 18
+    	| max = 120
+    )
+    ```
+
+    With currency unit:
+    ```
+    budget = NumberInput(
+    	| question = What is your monthly budget?
+    	| unit = $
+    	| min = 0
+    	| step = 0.01
+    	| placeholder = 0.00
+    )
+    ```
+
+    With trailing unit:
+    ```
+    weight = NumberInput(
+    	| question = What is your weight?
+    	| unitend = kg
+    	| min = 1
+    	| step = 0.1
+    )
+    ```
+  </Tab>
+  <Tab title="JavaScript API">
+    ```javascript
+    // Basic number input
+    composer.numberInput("age", {
+      question: "How old are you?",
+      required: true,
+      min: 18,
+      max: 120,
+    });
+
+    // With currency unit
+    composer.numberInput("budget", {
+      question: "What is your monthly budget?",
+      unit: "$",
+      min: 0,
+      step: 0.01,
+      placeholder: "0.00",
+    });
+
+    // With trailing unit
+    composer.numberInput("weight", {
+      question: "What is your weight?",
+      unitEnd: "kg",
+      min: 1,
+      step: 0.1,
+    });
+    ```
+  </Tab>
+</Tabs>
+
+<Note>
+  The submitted value is a JavaScript `number` (not a string). If the input is empty, the submitted value is `null`.
+</Note>

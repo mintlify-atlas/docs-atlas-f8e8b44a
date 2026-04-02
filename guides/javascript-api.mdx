@@ -1,0 +1,572 @@
+---
+title: "JavaScript API"
+description: "Use the Composer and Formsmd classes to build Forms.md forms programmatically."
+---
+
+Forms.md ships two primary JavaScript classes: `Composer` for building template strings programmatically, and `Formsmd` for rendering a template into a DOM container. A helper function `translate` is also exported for custom localization.
+
+## Installation
+
+<CodeGroup>
+
+```bash npm
+npm install formsmd
+```
+
+```html Browser
+<!-- CSS -->
+<link rel="stylesheet" type="text/css"
+  href="path/to/formsmd/dist/css/formsmd.min.css" />
+
+<!-- JS bundle (exposes Formsmd, Composer, translate globally) -->
+<script src="path/to/formsmd/dist/js/formsmd.bundle.min.js"></script>
+```
+
+</CodeGroup>
+
+---
+
+## Composer
+
+`Composer` generates a Forms.md template string from method calls. It is the programmatic equivalent of writing a `.md` file by hand.
+
+### Constructor
+
+```ts
+new Composer(settings: SettingsType)
+```
+
+Pass any subset of settings as an object. All keys are camelCase equivalents of the `#! key = value` settings (e.g. `postUrl` → `#! post-url`).
+
+```js
+import { Composer } from "formsmd";
+
+const composer = new Composer({
+  id: "onboarding-form",
+  postUrl: "/api/onboard",
+  localization: "en",
+  colorScheme: "light",
+});
+```
+
+The constructor writes the settings as `#! ...` lines into `composer.template`.
+
+### `composer.template`
+
+The `template` property accumulates the full template string as you call methods. Pass it to `Formsmd` when done.
+
+```js
+console.log(composer.template);
+// #! id = onboarding-form
+// #! post-url = /api/onboard
+// ...
+```
+
+---
+
+## Slide methods
+
+### `composer.slide(params?)`
+
+Appends the slide delimiter (`---`) and any per-slide directives. If the template is empty (contains no non-settings content yet), no delimiter is added—allowing the first slide to be created without a leading `---`.
+
+```ts
+composer.slide({
+  jumpCondition?: string,   // -> condition
+  pageProgress?: string,    // |> 50%
+  buttonAlignment?: "start" | "center" | "end" | "stretch",  // =| center
+  post?: true,              // >> post
+  disablePrevious?: true,   // << disable
+})
+```
+
+```js
+composer.slide({ pageProgress: "50%", post: true });
+```
+
+### `composer.startSlide(params?)`
+
+Creates a start slide (`-> start`).
+
+```ts
+composer.startSlide({
+  buttonText?: string,     // custom button label
+  buttonAlignment?: "start" | "center" | "end" | "stretch",
+})
+```
+
+```js
+composer.startSlide({ buttonText: "Begin survey" });
+```
+
+### `composer.endSlide(params?)`
+
+Creates an end slide (`-> end`), optionally with a redirect URL.
+
+```ts
+composer.endSlide({
+  redirectUrl?: string,   // -> end -> https://example.com
+})
+```
+
+```js
+composer.endSlide({ redirectUrl: "https://example.com/thank-you" });
+```
+
+---
+
+## Form field methods
+
+All field methods share this signature:
+
+```ts
+composer.fieldMethod(name: string, params: SharedParams & FieldSpecificParams)
+```
+
+Append `*` to required fields by passing `required: true`.
+
+### Shared params (all fields)
+
+| Param | Type | Description |
+|-------|------|-------------|
+| `question` | `string` | **Required.** The main question text. |
+| `required` | `true` | Makes the field required. Appends `*` to the field name. |
+| `description` | `string` | Helper text shown below the question. |
+| `fieldSize` | `"sm"` | Smaller font sizes for question, description, and answer. |
+| `labelStyle` | `"classic"` | Smaller question and description (classic form look). |
+| `subfield` | `true` | Makes question and description smaller. |
+| `disabled` | `true` | Disables the input. |
+| `autofocus` | `true` | Auto-focuses the input when its slide becomes active. |
+| `id` | `string` | HTML `id` attribute of the field. |
+| `classNames` | `string[]` | CSS class names to add. |
+| `attrs` | `Array<{name: string, value: string}>` | Arbitrary HTML attributes. |
+| `displayCondition` | `{ dependencies: string[], condition: string }` | Wraps the field in a conditional display block. |
+
+### `composer.textInput(name, params)`
+
+Single or multi-line text input.
+
+| Param | Type | Description |
+|-------|------|-------------|
+| `placeholder` | `string` | Placeholder text. |
+| `multiline` | `true` | Use `<textarea>` instead of `<input>`. |
+| `maxlength` | `number` | Maximum character count. |
+| `pattern` | `string` | Regex pattern the value must match. |
+| `value` | `string` | Default value. |
+
+```js
+composer.textInput("fullName", {
+  question: "What is your full name?",
+  required: true,
+  placeholder: "Jane Doe",
+  maxlength: 100,
+});
+```
+
+### `composer.emailInput(name, params)`
+
+Email address input (validated by the browser).
+
+| Param | Type | Description |
+|-------|------|-------------|
+| `placeholder` | `string` | Placeholder text. |
+| `maxlength` | `number` | Maximum character count. |
+| `pattern` | `string` | Regex pattern. |
+| `value` | `string` | Default value. |
+
+### `composer.urlInput(name, params)`
+
+URL input. Same params as `emailInput`.
+
+### `composer.telInput(name, params)`
+
+Telephone number input with country code selector.
+
+| Param | Type | Description |
+|-------|------|-------------|
+| `placeholder` | `string` | Placeholder text. |
+| `maxlength` | `number` | Maximum character count. |
+| `pattern` | `string` | Regex pattern. |
+| `value` | `string` | Default value. |
+| `country` | `string` | Default country code (e.g. `"US"`). Defaults to `"US"`. |
+| `availableCountries` | `string[]` | Restricts the country dropdown (e.g. `["US", "CA", "GB"]`). |
+
+```js
+composer.telInput("phone", {
+  question: "What is your phone number?",
+  country: "GB",
+  availableCountries: ["GB", "US", "CA"],
+});
+```
+
+### `composer.passwordInput(name, params)`
+
+Password input (masked). Same params as `emailInput`.
+
+### `composer.numberInput(name, params)`
+
+Numeric input with optional unit decoration.
+
+| Param | Type | Description |
+|-------|------|-------------|
+| `placeholder` | `string` | Placeholder text. |
+| `min` | `number` | Minimum allowed value. |
+| `max` | `number` | Maximum allowed value. |
+| `step` | `number` | Stepping interval. |
+| `unit` | `string` | Text displayed before the input (e.g. `"$"`). |
+| `unitEnd` | `string` | Text displayed after the input (e.g. `"kg"`). |
+| `value` | `number` | Default value. |
+
+```js
+composer.numberInput("age", {
+  question: "How old are you?",
+  required: true,
+  min: 18,
+  max: 120,
+});
+```
+
+### `composer.selectBox(name, params)`
+
+Dropdown select field.
+
+| Param | Type | Description |
+|-------|------|-------------|
+| `placeholder` | `string` | Placeholder option text. |
+| `options` | `Array<string \| {label: string, value?: string}>` | **Required.** List of options. |
+| `selected` | `string` | Pre-selected option value. |
+
+```js
+composer.selectBox("country", {
+  question: "Where are you based?",
+  required: true,
+  options: [
+    { label: "United States", value: "US" },
+    { label: "United Kingdom", value: "GB" },
+    "Other",
+  ],
+});
+```
+
+### `composer.choiceInput(name, params)`
+
+Radio buttons (single select) or checkboxes (multiple select).
+
+| Param | Type | Description |
+|-------|------|-------------|
+| `choices` | `Array<string \| {label: string, value?: string}>` | **Required.** List of choices. |
+| `multiple` | `true` | Allow multiple selections (renders checkboxes). |
+| `horizontal` | `true` | Display choices horizontally. |
+| `hideFormText` | `true` | Hide supplementary form text. |
+| `checked` | `string[]` | Pre-checked choice values. |
+
+```js
+composer.choiceInput("referralSource", {
+  question: "How did you hear about us?",
+  choices: ["News", "Search Engine", "Social Media", "Recommendation"],
+  required: true,
+});
+```
+
+### `composer.pictureChoice(name, params)`
+
+Image-based choice input. Each choice includes an image URL.
+
+| Param | Type | Description |
+|-------|------|-------------|
+| `choices` | `Array<{label: string, image: string, value?: string}>` | **Required.** List of picture choices. |
+| `multiple` | `true` | Allow multiple selections. |
+| `supersize` | `true` | Display larger images. |
+| `hideLabels` | `true` | Hide text labels. |
+| `hideFormText` | `true` | Hide supplementary form text. |
+| `checked` | `string[]` | Pre-checked choice values. |
+
+```js
+composer.pictureChoice("plan", {
+  question: "Which plan suits you?",
+  required: true,
+  choices: [
+    { label: "Starter", image: "https://example.com/starter.png" },
+    { label: "Pro", image: "https://example.com/pro.png" },
+  ],
+});
+```
+
+### `composer.ratingInput(name, params)`
+
+Star or heart rating.
+
+| Param | Type | Description |
+|-------|------|-------------|
+| `outOf` | `number` | Number of rating options (1–10). Defaults to `5`. |
+| `icon` | `"star" \| "heart" \| "hearts"` | Icon type. Defaults to `"star"`. |
+| `value` | `number` | Pre-selected rating value. |
+| `hideLabels` | `true` | Hide numeric labels. |
+
+```js
+composer.ratingInput("satisfaction", {
+  question: "How satisfied are you?",
+  required: true,
+  outOf: 5,
+  icon: "star",
+});
+```
+
+### `composer.opinionScale(name, params)`
+
+NPS-style numeric opinion scale.
+
+| Param | Type | Description |
+|-------|------|-------------|
+| `startAt` | `0 \| 1` | Starting number. Defaults to `0`. |
+| `outOf` | `number` | Maximum value (5–10). Defaults to `10`. |
+| `labelStart` | `string` | Label for the low end. |
+| `labelEnd` | `string` | Label for the high end. |
+| `hideLabelStart` | `true` | Hide the start label. |
+| `hideLabelEnd` | `true` | Hide the end label. |
+| `value` | `number` | Pre-selected value. |
+
+```js
+composer.opinionScale("nps", {
+  question: "How likely are you to recommend us?",
+  required: true,
+  startAt: 0,
+  outOf: 10,
+  labelStart: "Not likely at all",
+  labelEnd: "Extremely likely",
+});
+```
+
+### `composer.datetimeInput(name, params)`
+
+Date and time picker.
+
+| Param | Type | Description |
+|-------|------|-------------|
+| `min` | `string` | Minimum value (`"YYYY-MM-DDTHH:mm"`). |
+| `max` | `string` | Maximum value (`"YYYY-MM-DDTHH:mm"`). |
+| `step` | `string` | Stepping interval. |
+| `value` | `string` | Pre-selected value (`"YYYY-MM-DDTHH:mm"`). |
+
+### `composer.dateInput(name, params)`
+
+Date-only picker. Same params as `datetimeInput` but uses `"YYYY-MM-DD"` format.
+
+### `composer.timeInput(name, params)`
+
+Time-only picker. Same params as `datetimeInput` but uses `"HH:mm"` format.
+
+### `composer.fileInput(name, params)`
+
+File upload field.
+
+| Param | Type | Description |
+|-------|------|-------------|
+| `sizeLimit` | `number` | Maximum file size in MB. Defaults to `10`. |
+| `imageOnly` | `true` | Accept only image files. |
+| `currentFile` | `string` | URL of an existing file (shown as the current value). |
+
+---
+
+## Formsmd
+
+`Formsmd` renders a template string into a DOM container. It also accepts options to control behavior such as theming, state persistence, and POST configuration.
+
+### Constructor
+
+```ts
+new Formsmd(
+  template: string,
+  container: Document | HTMLElement | Element,
+  options?: OptionsType
+)
+```
+
+```js
+import { Formsmd } from "formsmd";
+
+const formsmd = new Formsmd(
+  composer.template,
+  document.getElementById("form-container"),
+  {
+    postHeaders: { Authorization: `Bearer ${token}` },
+    saveState: true,
+  }
+);
+formsmd.init();
+```
+
+### Options
+
+| Option | Type | Default | Description |
+|--------|------|---------|-------------|
+| `colorScheme` | `"light" \| "dark"` | `"light"` | Initial color scheme. Overridden by `#! color-scheme` in the template. |
+| `errorFieldKey` | `string` | `"field"` | Key identifying the field in server error objects. |
+| `errorMessageKey` | `string` | `"message"` | Key identifying the error message in server error objects. |
+| `footer` | `"hide" \| "show"` | `""` | Override footer visibility. |
+| `formsmdBranding` | `"hide" \| "show"` | `""` | Show or hide the Forms.md branding. |
+| `getHeaders` | `Object` | `{}` | Headers for GET requests (when using `get-url`). |
+| `isFullPage` | `boolean` | `false` | Set to `true` when the form occupies the full page. |
+| `paddingInlineBottom` | `number` | `20` | Bottom padding for inline embeds (px). |
+| `paddingInlineHorizontal` | `number` | `0` | Horizontal padding for inline embeds (px). |
+| `paddingInlineTop` | `number` | `20` | Top padding for inline embeds (px). |
+| `pageProgress` | `"hide" \| "show" \| "decorative"` | `""` | Override page progress visibility. |
+| `postData` | `Object` | `{}` | Extra fields sent with every POST request. |
+| `postHeaders` | `Object` | `{}` | Headers for POST requests (e.g. auth tokens). |
+| `prioritizeURLFormData` | `boolean` | `false` | Whether URL query params override saved form data. |
+| `recaptcha` | `RecaptchaType` | see below | Google reCAPTCHA configuration. |
+| `sanitize` | `boolean` | `true` | Sanitize the template with DOMPurify before rendering. |
+| `saveState` | `boolean` | `true` | Save form data in `localStorage` so users can resume. |
+| `sendFilesAsBase64` | `boolean` | `false` | Encode file inputs as base64 before sending. |
+| `slideControls` | `"hide" \| "show"` | `""` | Override next/previous button visibility. |
+| `startSlide` | `number` | `0` | Index of the slide to show first (zero-based). |
+| `themeLight` | `ThemeType` | see below | Colors for light mode. |
+| `themeDark` | `ThemeType` | see below | Colors for dark mode. |
+
+### Default theme values
+
+```js
+themeLight: {
+  accent: "rgb(30, 55, 153)",
+  accentForeground: "rgb(255, 255, 255)",
+  backgroundColor: "rgb(255, 255, 255)",
+  color: "rgb(0, 0, 0)",
+},
+themeDark: {
+  accent: "rgb(138, 180, 248)",
+  accentForeground: "rgb(0, 0, 0)",
+  backgroundColor: "rgb(20, 20, 20)",
+  color: "rgb(240, 240, 240)",
+},
+```
+
+### `recaptcha` option
+
+```ts
+recaptcha: {
+  siteKey?: string,                               // Google reCAPTCHA site key
+  action?: string,                                // default: "submit"
+  badgePosition?: "bottomleft" | "bottomright" | "inline",  // default: "bottomleft"
+  hideBadge?: boolean,                            // default: false
+}
+```
+
+### `formsmd.init()`
+
+Parses the template, renders the HTML into the container, and attaches all event listeners. Call this once after constructing the instance.
+
+```js
+formsmd.init();
+```
+
+---
+
+## `translate` helper
+
+The `translate` function picks a localized string from an object of translations. If the requested locale is not present, it falls back to the first available value.
+
+```ts
+translate(localization: string, translations: TranslationsType): string
+```
+
+```ts
+type TranslationsType = {
+  en?: string;
+  ar?: string;
+  bn?: string;
+  de?: string;
+  es?: string;
+  fr?: string;
+  ja?: string;
+  pt?: string;
+  zh?: string;
+}
+```
+
+### Example
+
+```js
+import { Composer, Formsmd, translate } from "formsmd";
+
+const composer = new Composer({ localization: "es" });
+
+composer.choiceInput("position", {
+  question: translate("es", {
+    en: "What's your position?",
+    es: "¿Cuál es tu cargo?",
+    fr: "Quel est votre poste ?",
+  }),
+  choices: ["Product Manager", "Software Engineer", "Founder", "Other"],
+  required: true,
+});
+```
+
+---
+
+## Full example
+
+The following replicates the onboarding form from the README:
+
+```js
+import "formsmd/dist/css/formsmd.min.css";
+import { Composer, Formsmd } from "formsmd";
+
+// Create form with ID and submission endpoint
+const composer = new Composer({
+  id: "onboarding-form",
+  postUrl: "/api/onboard",
+});
+
+// Choice input for position
+composer.choiceInput("position", {
+  question: "What's your position?",
+  choices: ["Product Manager", "Software Engineer", "Founder", "Other"],
+  required: true,
+});
+
+// Text input shown only when "Other" is selected
+composer.textInput("positionOther", {
+  question: "Other",
+  required: true,
+  labelStyle: "classic",
+  displayCondition: {
+    dependencies: ["position"],
+    condition: "position == 'Other'",
+  },
+});
+
+// New slide at 50% progress
+composer.slide({ pageProgress: "50%" });
+
+// How the user heard about the product
+composer.choiceInput("referralSource", {
+  question: "How did you hear about us?",
+  choices: ["News", "Search Engine", "Social Media", "Recommendation"],
+  required: true,
+});
+
+// Conditional slide shown only when "Recommendation" is selected
+composer.slide({
+  jumpCondition: "referralSource == 'Recommendation'",
+  pageProgress: "75%",
+});
+
+// Email for the person who recommended them
+composer.emailInput("recommender", {
+  question: "Who recommended you?",
+  description:
+    "We may be able to reach out to them and provide a discount for helping us out.",
+});
+
+// Render into the page
+const formsmd = new Formsmd(
+  composer.template,
+  document.getElementById("onboarding-form-container"),
+  {
+    postHeaders: {
+      Authorization: `Bearer ${localStorage.getItem("token")}`,
+    },
+  }
+);
+formsmd.init();
+```

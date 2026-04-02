@@ -1,0 +1,417 @@
+---
+title: "Formsmd API"
+description: "Complete API reference for the Formsmd class — Forms.md's form renderer and controller."
+---
+
+The `Formsmd` class renders a form template into a DOM element and handles all interactivity — slide transitions, form validation, data submission, local storage state, and more.
+
+```javascript
+import { Formsmd } from "formsmd";
+
+const formsmd = new Formsmd(template, document.getElementById("form"), {
+  colorScheme: "light",
+  saveState: true,
+});
+formsmd.init();
+```
+
+## Constructor
+
+```javascript
+new Formsmd(template, container, options?)
+```
+
+<ParamField path="template" type="string" required>
+  The Markdown form template string. You can write this by hand, load it from a `.md` file, or generate it using the [`Composer`](/reference/composer-api) class.
+</ParamField>
+
+<ParamField path="container" type="Document | HTMLElement | Element" required>
+  The DOM element to render the form into. For inline forms, pass a container element. For full-page forms (`isFullPage: true`), pass `document`.
+</ParamField>
+
+<ParamField path="options" type="OptionsType">
+  Optional configuration object. See all options below.
+</ParamField>
+
+---
+
+## Options
+
+<ParamField body="colorScheme" type='"light" | "dark"' default="light">
+  The initial color scheme of the form. The user's saved preference (from local storage) overrides this when a color scheme toggle is present in the template.
+</ParamField>
+
+<ParamField body="errorFieldKey" type="string" default="field">
+  The key in server error response objects that identifies which form field the error belongs to. Used when parsing validation errors returned by `postUrl`.
+</ParamField>
+
+<ParamField body="errorMessageKey" type="string" default="message">
+  The key in server error response objects that contains the error message text.
+</ParamField>
+
+<ParamField body="footer" type='"hide" | "show"'>
+  Overrides the footer visibility setting from the template.
+</ParamField>
+
+<ParamField body="formsmdBranding" type='"hide" | "show"'>
+  Overrides the Forms.md branding visibility from the template.
+</ParamField>
+
+<ParamField body="getHeaders" type="object">
+  Headers to include with GET requests when fetching remote data via `getUrl`. Example: `{ "Authorization": "Bearer token" }`.
+</ParamField>
+
+<ParamField body="isFullPage" type="boolean" default="false">
+  Set to `true` when rendering the form as a full page (the container is `document`). When `false`, the form is rendered inline inside the container element.
+</ParamField>
+
+<ParamField body="paddingInlineBottom" type="number" default="20">
+  Bottom padding in pixels for inline (non-full-page) forms.
+</ParamField>
+
+<ParamField body="paddingInlineHorizontal" type="number" default="0">
+  Horizontal padding in pixels for inline forms.
+</ParamField>
+
+<ParamField body="paddingInlineTop" type="number" default="20">
+  Top padding in pixels for inline forms.
+</ParamField>
+
+<ParamField body="pageProgress" type='"hide" | "show" | "decorative"'>
+  Overrides the page progress bar visibility from the template. When `"decorative"`, the progress bar is shown but not updated automatically.
+</ParamField>
+
+<ParamField body="postData" type="object">
+  Extra key-value pairs appended to every POST request body alongside form field data. Example: `{ "formId": "contact-form-v2" }`.
+</ParamField>
+
+<ParamField body="postHeaders" type="object">
+  Headers to include with POST requests when submitting form data. Example: `{ "X-CSRF-Token": "abc123" }`.
+</ParamField>
+
+<ParamField body="prioritizeURLFormData" type="boolean" default="false">
+  When `true`, URL query parameters are applied after saved local storage values, so URL parameters take precedence. When `false` (default), local storage takes precedence over URL parameters.
+</ParamField>
+
+<ParamField body="recaptcha" type="object">
+  Configuration for Google reCAPTCHA v3. When `siteKey` is provided, a reCAPTCHA token is generated and appended as `_captcha` on each form submission.
+
+  <Expandable title="recaptcha properties">
+    <ParamField body="siteKey" type="string">
+      Your Google reCAPTCHA v3 site key.
+    </ParamField>
+    <ParamField body="action" type="string" default="submit">
+      The reCAPTCHA action name reported in your Google console.
+    </ParamField>
+    <ParamField body="badgePosition" type='"bottomleft" | "bottomright" | "inline"' default="bottomleft">
+      Where to display the reCAPTCHA badge.
+    </ParamField>
+    <ParamField body="hideBadge" type="boolean" default="false">
+      When `true`, the reCAPTCHA badge is hidden via CSS. Note: Google's terms require you to disclose reCAPTCHA usage in your privacy policy when hiding the badge.
+    </ParamField>
+  </Expandable>
+</ParamField>
+
+<ParamField body="sanitize" type="boolean" default="true">
+  When `true`, the rendered HTML is sanitized using DOMPurify before being inserted into the DOM. Set to `false` only if you trust the template source.
+</ParamField>
+
+<ParamField body="saveState" type="boolean" default="true">
+  When `true`, form field values are saved to `localStorage` as the user types and restored on page reload. State is cleared when the user reaches the end slide.
+</ParamField>
+
+<ParamField body="sendFilesAsBase64" type="boolean" default="false">
+  When `true`, file inputs are converted to base64 strings before submission. The field value is sent as a base64 string, with additional fields `<name>Filename` and `<name>Type` appended to the request. When `false`, files are sent as raw `File` objects in the `multipart/form-data` request.
+</ParamField>
+
+<ParamField body="setColorSchemeAttrsAgain" type="boolean">
+  When `true`, color scheme attributes are re-applied to the root element after initialization. Defaults to `true` for full-page forms and `false` for inline forms. Override only when you need custom color scheme behavior.
+</ParamField>
+
+<ParamField body="slideControls" type='"hide" | "show"'>
+  Overrides the slide controls (next/previous buttons) visibility from the template.
+</ParamField>
+
+<ParamField body="startSlide" type="number" default="0">
+  The zero-based index of the slide to make active on initialization. Use this to resume a form at a specific point.
+</ParamField>
+
+<ParamField body="themeLight" type="object">
+  Override the default light mode colors.
+
+  <Expandable title="themeLight properties" defaultOpen={false}>
+    <ParamField body="accent" type="string" default="rgb(30, 55, 153)">
+      Primary color for buttons, form fields, and interactive elements.
+    </ParamField>
+    <ParamField body="accentForeground" type="string" default="rgb(255, 255, 255)">
+      Text color used on `accent`-colored backgrounds (e.g., button labels).
+    </ParamField>
+    <ParamField body="backgroundColor" type="string" default="rgb(255, 255, 255)">
+      Page background color.
+    </ParamField>
+    <ParamField body="color" type="string" default="rgb(0, 0, 0)">
+      Default text color.
+    </ParamField>
+  </Expandable>
+</ParamField>
+
+<ParamField body="themeDark" type="object">
+  Override the default dark mode colors.
+
+  <Expandable title="themeDark properties" defaultOpen={false}>
+    <ParamField body="accent" type="string" default="rgb(138, 180, 248)">
+      Primary color for buttons, form fields, and interactive elements in dark mode.
+    </ParamField>
+    <ParamField body="accentForeground" type="string" default="rgb(0, 0, 0)">
+      Text color used on `accent`-colored backgrounds in dark mode.
+    </ParamField>
+    <ParamField body="backgroundColor" type="string" default="rgb(20, 20, 20)">
+      Page background color in dark mode.
+    </ParamField>
+    <ParamField body="color" type="string" default="rgb(240, 240, 240)">
+      Default text color in dark mode.
+    </ParamField>
+  </Expandable>
+</ParamField>
+
+---
+
+## Methods
+
+### `init()`
+
+Renders the form into the container and sets up all event listeners. You must call `init()` after constructing the instance.
+
+```javascript
+formsmd.init()
+```
+
+Internally, `init()` does the following in order:
+
+1. Loads the Google reCAPTCHA script (if `recaptcha.siteKey` is set)
+2. Parses settings from the template
+3. Sets up the DOM structure
+4. Fetches remote data from `getUrl` (if configured)
+5. Renders the full form HTML
+6. Attaches all event listeners
+7. Restores saved form data from `localStorage` (if `saveState: true`)
+8. Applies URL query parameter values (if present)
+9. Makes the initial slide active
+
+---
+
+## Form submission
+
+When the user submits the last form slide, `Formsmd` sends a `POST` request to the `postUrl` defined in the template. The request body is `multipart/form-data` and includes:
+
+| Field | Description |
+|---|---|
+| All form fields | Key-value pairs for every form field. |
+| `_end` | `"true"` when this is the final submission, empty string otherwise. |
+| `_rid` | A unique response ID (UUID) generated per form session. |
+| `_sheetName` | The value of `postSheetName` from settings (if set). |
+| `_submitted` | The UTC timestamp of submission. |
+| `_fileFields` | Comma-separated list of field names that contain files. |
+| `_captcha` | Google reCAPTCHA v3 token (if `recaptcha.siteKey` is set). |
+| `<name>Filename` | Original filename for file fields (when `sendFilesAsBase64: true`). |
+| `<name>Type` | MIME type for file fields (when `sendFilesAsBase64: true`). |
+
+Datetime-local field values have the user's timezone offset appended automatically (e.g., `2025-06-15T14:30+05:30`).
+
+Your server must return a JSON response. On success, return any JSON object (e.g., `{}`). On validation errors, return a non-2xx status with a body like:
+
+```json
+{
+  "errors": [
+    { "field": "email", "message": "This email is already in use." },
+    { "message": "Something went wrong. Please try again." }
+  ]
+}
+```
+
+The keys `"field"` and `"message"` match the defaults for `errorFieldKey` and `errorMessageKey`. Change these in options if your server uses different keys.
+
+<Note>
+  If `postUrl` is not set in the template, form data is not sent but the form still advances to the end slide. A console warning is logged. This allows you to draft and test forms locally.
+</Note>
+
+---
+
+## Overridable methods
+
+You can override these methods on the instance after construction to customize behavior.
+
+### `onCompletion(json)`
+
+Called when the user reaches the end slide after a successful submission. Override this to trigger custom logic such as analytics events, UI changes, or redirects.
+
+```javascript
+const formsmd = new Formsmd(template, container);
+formsmd.onCompletion = (json) => {
+  console.log("Form submitted!", json);
+  window.location.href = "/thank-you";
+};
+formsmd.init();
+```
+
+<ParamField path="json" type="object">
+  The JSON response body from the server's POST response.
+</ParamField>
+
+### `getSubmissionErrors(json)`
+
+Parses error messages from the server's JSON response. By default, it reads `json.errors[]` using `errorFieldKey` and `errorMessageKey`. Override this to support custom server error formats.
+
+```javascript
+formsmd.getSubmissionErrors = (json) => {
+  // Custom format: { fieldErrors: { email: "Already in use" } }
+  const messages = [];
+  if (json.fieldErrors) {
+    for (const [field, message] of Object.entries(json.fieldErrors)) {
+      messages.push(`${field}: ${message}`);
+    }
+  }
+  return messages;
+};
+```
+
+<ParamField path="json" type="object">
+  The JSON response body from the server.
+</ParamField>
+
+Returns an array of error message strings to display on the slide.
+
+---
+
+## `translate()` function
+
+`translate` is a standalone utility function exported from `formsmd`. Use it to look up a localized string from a translations object.
+
+```javascript
+import { translate } from "formsmd";
+
+translate(localization, translations)
+```
+
+<ParamField path="localization" type="string" required>
+  The language code to look up (e.g., `"en"`, `"es"`, `"fr"`). Matches standard BCP 47 language tags.
+</ParamField>
+
+<ParamField path="translations" type="object" required>
+  An object where keys are language codes and values are the translated strings.
+
+  Supported keys: `en`, `ar`, `bn`, `de`, `es`, `fr`, `ja`, `pt`, `zh`.
+</ParamField>
+
+Returns the translation for the given `localization`. If the key is not found in the translations object, the first available translation is returned as a fallback.
+
+**Example**
+
+```javascript
+import { translate } from "formsmd";
+
+const labels = {
+  en: "Submit",
+  es: "Enviar",
+  fr: "Envoyer",
+  de: "Absenden",
+};
+
+translate("es", labels); // "Enviar"
+translate("ja", labels); // "Submit" (fallback to first available)
+```
+
+Use `translate` to dynamically set form field questions or other template strings based on user locale before passing the template to `Formsmd`:
+
+```javascript
+import { Composer, Formsmd, translate } from "formsmd";
+
+const locale = navigator.language.slice(0, 2); // e.g., "es"
+
+const composer = new Composer({ localization: locale, postUrl: "/api/contact" });
+composer.slide();
+composer.textInput("name", {
+  question: translate(locale, { en: "Your name", es: "Tu nombre", fr: "Votre nom" }),
+  required: true,
+});
+composer.slide({ post: true });
+composer.endSlide();
+
+const formsmd = new Formsmd(composer.template, document.getElementById("form"));
+formsmd.init();
+```
+
+---
+
+## Full setup example
+
+```javascript
+import { Composer, Formsmd } from "formsmd";
+
+const template = `
+#! title = Contact us
+#! post-url = /api/contact
+
+---
+-> start -> Get in touch
+
+---
+name* = TextInput(
+  | question = Your name
+  | required
+)
+email* = EmailInput(
+  | question = Your email
+  | required
+)
+
+---
+message* = TextInput(
+  | question = Your message
+  | required
+  | multiline
+)
+
+---
+>> post
+-> end
+`;
+
+const formsmd = new Formsmd(template, document.getElementById("contact-form"), {
+  colorScheme: "light",
+  themeLight: {
+    accent: "#4f46e5",
+    accentForeground: "#ffffff",
+    backgroundColor: "#ffffff",
+    color: "#111827",
+  },
+  themeDark: {
+    accent: "#818cf8",
+    accentForeground: "#000000",
+    backgroundColor: "#111827",
+    color: "#f9fafb",
+  },
+  postHeaders: {
+    "X-CSRF-Token": document.querySelector('meta[name="csrf-token"]').content,
+  },
+  postData: {
+    source: "website-contact-page",
+  },
+  saveState: true,
+  sanitize: true,
+  recaptcha: {
+    siteKey: "your-recaptcha-site-key",
+    action: "contact_submit",
+    badgePosition: "bottomright",
+  },
+  errorFieldKey: "field",
+  errorMessageKey: "message",
+});
+
+formsmd.onCompletion = (json) => {
+  // Called when the user reaches the end slide
+  console.log("Submitted successfully", json);
+};
+
+formsmd.init();
+```

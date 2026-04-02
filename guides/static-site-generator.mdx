@@ -1,0 +1,215 @@
+---
+title: "Static site generator"
+description: "Use the formsmd CLI to generate a static site from Markdown form files."
+---
+
+The `formsmd` CLI reads `.md` form files from an input directory and generates a fully self-contained static site. Each Markdown file becomes an HTML page with the form embedded.
+
+---
+
+## Installation
+
+<CodeGroup>
+
+```bash Global install
+npm install -g formsmd
+```
+
+```bash Run without installing
+npx formsmd --input src --output site
+```
+
+</CodeGroup>
+
+---
+
+## Usage
+
+```bash
+formsmd [options]
+```
+
+### Flags
+
+| Flag | Alias | Default | Description |
+|------|-------|---------|-------------|
+| `--input` | `-i` | `src` | Input directory containing `.md` form files. |
+| `--output` | `-o` | `site` | Output directory for the generated site. |
+| `--static-dir-name` | `-s` | `static` | Name of the static assets directory inside the input folder (images, videos, etc.). |
+
+```bash
+formsmd --input forms --output public --static-dir-name assets
+```
+
+---
+
+## What the CLI does
+
+For each `.md` file found in the input directory, the CLI:
+
+1. **Slugifies** the file name (minus the `.md` extension) to derive the route. For example, `Contact Form.md` → route `contact-form`.
+2. **Parses settings** from the `#!` lines at the top of the file.
+3. **Renders** `base.html` (a Nunjucks template) using the extracted settings and route to produce an HTML file.
+4. **Escapes** backticks in the template and wraps it in a self-initializing script: `` `...`.formsmd(); ``
+5. **Writes** two output files per form:
+   - `{output}/{route}.html` — the full HTML page
+   - `{output}/content/{route}.md.js` — the template as a JavaScript file
+
+After processing all forms, the CLI:
+
+- Copies the Forms.md distribution files (`dist/`) to `{output}/formsmd/`.
+- Copies the static assets directory (e.g. `src/static/`) to `{output}/static/` if it exists.
+
+---
+
+## Directory structure
+
+### Input (`src/`)
+
+```
+src/
+├── base.html          # Optional: custom HTML template
+├── static/            # Optional: images, fonts, etc.
+│   └── hero.jpg
+├── contact-us.md
+└── onboarding.md
+```
+
+### Output (`site/`)
+
+```
+site/
+├── contact-us.html
+├── onboarding.html
+├── content/
+│   ├── contact-us.md.js
+│   └── onboarding.md.js
+├── formsmd/
+│   ├── css/
+│   │   ├── formsmd.min.css
+│   │   └── formsmd.rtl.min.css
+│   └── js/
+│       └── formsmd.bundle.min.js
+└── static/
+    └── hero.jpg
+```
+
+---
+
+## Custom `base.html`
+
+By default the CLI uses its own `base.html` template. To customize the HTML wrapper—for example to add your own `<meta>` tags, analytics script, or navigation—place a `base.html` file in your input directory:
+
+```
+src/
+└── base.html   ← your custom template
+```
+
+The template is rendered with [Nunjucks](https://mozilla.github.io/nunjucks/) and receives two variables:
+
+| Variable | Type | Description |
+|----------|------|-------------|
+| `route` | `string` | The slugified route for this form (e.g. `contact-us`). |
+| `settings` | `Object` | All parsed settings from the `.md` file, merged with defaults. |
+
+The default `base.html` looks like this:
+
+```html
+<!doctype html>
+<html
+  dir="{{ settings.dir }}"
+  lang="{{ settings.localization }}"
+  spellcheck="false"
+  class="fmd-root"
+  data-fmd-color-scheme="{{ settings['color-scheme'] }}"
+  data-fmd-color-scheme-toggle="{{ settings['color-scheme-toggle'] }}"
+  data-fmd-color-scheme-scope="{{ settings['color-scheme-scope'] }}"
+  data-fmd-id="{{ settings.id }}"
+>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>{{ settings.title }}</title>
+    <link rel="icon" href="{{ settings.favicon }}" />
+
+    <meta name="description" content="{{ settings['meta-description'] }}" />
+    <meta name="author" content="{{ settings['meta-author'] }}" />
+    <meta name="keywords" content="{{ settings['meta-keywords'] }}" />
+
+    <meta property="og:type" content="{{ settings['meta-type'] }}" />
+    <meta property="og:url" content="{{ settings['meta-url'] }}" />
+    <meta property="og:title" content="{{ settings.title }}" />
+    <meta property="og:description" content="{{ settings['meta-description'] }}" />
+    <meta property="og:image" content="{{ settings['meta-image'] }}" />
+
+    <!-- Forms.md JS (must be loaded before CSS so color scheme is set early) -->
+    <script src="./formsmd/js/formsmd.bundle.min.js"></script>
+
+    <script type="text/javascript">
+      if (
+        document.documentElement.getAttribute("data-fmd-color-scheme-toggle") === "show"
+      )
+        formsmd.setPreferredColorScheme();
+    </script>
+
+    <!-- Forms.md CSS (selects RTL variant when dir = rtl) -->
+    <link
+      rel="stylesheet"
+      type="text/css"
+      href="./formsmd/css/formsmd{% if settings.dir == 'rtl' %}.rtl{% endif %}.min.css"
+    />
+  </head>
+  <body class="fmd-body">
+    <noscript>Please turn on JavaScript to see this page.</noscript>
+    <div class="fmd-main">
+      <div class="fmd-main-container">
+        <div class="fmd-loader-container">
+          <div class="fmd-loader-spinner" role="status" aria-label="Loading"></div>
+        </div>
+      </div>
+    </div>
+
+    <script type="text/javascript">
+      String.prototype.formsmd = function () {
+        const instance = new Formsmd(this, document, { isFullPage: true });
+        instance.init();
+      };
+    </script>
+    <script src="./content/{{ route }}.md.js"></script>
+  </body>
+</html>
+```
+
+<Note>
+  The default template uses `isFullPage: true` when constructing `Formsmd`. This is appropriate for full-page form sites. If you embed forms inside a larger page layout, set it to `false` in your custom `base.html`.
+</Note>
+
+---
+
+## File naming and routing
+
+The slug is derived from the file name (without `.md`) using [slugify](https://github.com/simov/slugify) with `lower: true` and `strict: true`. This means:
+
+- Spaces and special characters are replaced with `-`
+- The result is lowercase
+
+| Input file | Route / output file |
+|------------|---------------------|
+| `contact-us.md` | `contact-us.html` |
+| `Contact Form.md` | `contact-form.html` |
+| `Onboarding Survey 2024.md` | `onboarding-survey-2024.html` |
+
+---
+
+## Example: building and serving
+
+```bash
+# Generate the site
+formsmd --input src --output site
+
+# Serve locally with any static file server
+npx serve site
+```
+
+The generated site is entirely static—no server-side rendering required. Deploy it to any static hosting provider (Netlify, Vercel, GitHub Pages, S3, etc.) by uploading the `site/` directory.

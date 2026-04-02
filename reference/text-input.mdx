@@ -1,0 +1,258 @@
+---
+title: "Text inputs"
+description: "Single-line, multiline, email, URL, telephone, and password input fields for Forms.md."
+---
+
+Text-type inputs collect string values from users. Forms.md provides six variants: `TextInput`, `EmailInput`, `URLInput`, `TelInput`, `PasswordInput`. They share a common set of parameters and differ only in how the browser validates and renders the input.
+
+## Shared parameters
+
+All text-type inputs accept these shared parameters in addition to their own specific ones.
+
+<ParamField path="question" type="string" required>
+  The main question shown above the input field.
+</ParamField>
+
+<ParamField path="required" type="true">
+  When set, the field is required. In template syntax, append `*` to the field name instead.
+</ParamField>
+
+<ParamField path="description" type="string">
+  Additional help text shown below the question.
+</ParamField>
+
+<ParamField path="placeholder" type="string">
+  Placeholder text shown inside the input when empty.
+</ParamField>
+
+<ParamField path="maxlength" type="number">
+  Maximum number of characters allowed.
+</ParamField>
+
+<ParamField path="pattern" type="string">
+  A regex pattern the value must match for the form to be valid.
+</ParamField>
+
+<ParamField path="value" type="string">
+  Default value pre-filled in the input.
+</ParamField>
+
+<ParamField path="fieldSize" type='"sm"'>
+  When set to `"sm"`, reduces font sizes for the question, description, and answer.
+</ParamField>
+
+<ParamField path="labelStyle" type='"classic"'>
+  When set to `"classic"`, renders the question and description in a smaller, classic style.
+</ParamField>
+
+<ParamField path="disabled" type="true">
+  Disables the input so it cannot be interacted with.
+</ParamField>
+
+<ParamField path="autofocus" type="true">
+  Automatically focuses this input when the parent slide becomes active.
+</ParamField>
+
+<ParamField path="displayCondition" type="object">
+  Conditionally show the field based on another field's value.
+  <Expandable title="properties">
+    <ParamField path="dependencies" type="string[]" required>
+      Names of fields whose values are used in the condition.
+    </ParamField>
+    <ParamField path="condition" type="string" required>
+      A Nunjucks expression that must evaluate to true for the field to appear. Example: `"role == 'Other'"`
+    </ParamField>
+  </Expandable>
+</ParamField>
+
+---
+
+## TextInput
+
+A single-line text input. Use `multiline` to switch to a `<textarea>`.
+
+<Tabs>
+  <Tab title="Template syntax">
+    ```
+    name* = TextInput(
+    	| question = What is your full name?
+    	| placeholder = Jane Smith
+    	| maxlength = 100
+    )
+    ```
+
+    Multiline (textarea):
+    ```
+    bio = TextInput(
+    	| question = Tell us about yourself
+    	| multiline
+    	| maxlength = 500
+    )
+    ```
+  </Tab>
+  <Tab title="JavaScript API">
+    ```javascript
+    composer.textInput("name", {
+      question: "What is your full name?",
+      required: true,
+      placeholder: "Jane Smith",
+      maxlength: 100,
+    });
+
+    composer.textInput("bio", {
+      question: "Tell us about yourself",
+      multiline: true,
+      maxlength: 500,
+    });
+    ```
+  </Tab>
+</Tabs>
+
+### Additional parameter
+
+<ParamField path="multiline" type="true">
+  Uses a `<textarea>` element instead of `<input>`, allowing multi-line text entry.
+</ParamField>
+
+---
+
+## EmailInput
+
+An email input with built-in browser email format validation.
+
+<Tabs>
+  <Tab title="Template syntax">
+    ```
+    email* = EmailInput(
+    	| question = What is your email address?
+    	| placeholder = you@example.com
+    )
+    ```
+  </Tab>
+  <Tab title="JavaScript API">
+    ```javascript
+    composer.emailInput("email", {
+      question: "What is your email address?",
+      required: true,
+      placeholder: "you@example.com",
+    });
+    ```
+  </Tab>
+</Tabs>
+
+---
+
+## URLInput
+
+A URL input with built-in browser URL format validation.
+
+<Tabs>
+  <Tab title="Template syntax">
+    ```
+    website = URLInput(
+    	| question = What is your website URL?
+    	| placeholder = https://example.com
+    )
+    ```
+  </Tab>
+  <Tab title="JavaScript API">
+    ```javascript
+    composer.urlInput("website", {
+      question: "What is your website URL?",
+      placeholder: "https://example.com",
+    });
+    ```
+  </Tab>
+</Tabs>
+
+---
+
+## TelInput
+
+A telephone input with a country code selector. Defaults to the US calling code.
+
+<Tabs>
+  <Tab title="Template syntax">
+    ```
+    phone* = TelInput(
+    	| question = What is your phone number?
+    	| country = GB
+    	| availableCountries = US, CA, GB, AU
+    )
+    ```
+  </Tab>
+  <Tab title="JavaScript API">
+    ```javascript
+    composer.telInput("phone", {
+      question: "What is your phone number?",
+      required: true,
+      country: "GB",
+      availableCountries: ["US", "CA", "GB", "AU"],
+    });
+    ```
+  </Tab>
+</Tabs>
+
+### Additional parameters
+
+<ParamField path="country" type="string">
+  The default country code (ISO 3166-1 alpha-2, e.g. `"US"`, `"GB"`, `"DE"`). Defaults to `"US"`.
+</ParamField>
+
+<ParamField path="availableCountries" type="string[]">
+  Limits the country selector to the listed country codes. When omitted, all countries are available.
+</ParamField>
+
+---
+
+## PasswordInput
+
+A password input that masks the entered value.
+
+<Tabs>
+  <Tab title="Template syntax">
+    ```
+    password* = PasswordInput(
+    	| question = Choose a password
+    	| pattern = .{8,}
+    )
+    ```
+  </Tab>
+  <Tab title="JavaScript API">
+    ```javascript
+    composer.passwordInput("password", {
+      question: "Choose a password",
+      required: true,
+      pattern: ".{8,}",
+    });
+    ```
+  </Tab>
+</Tabs>
+
+---
+
+## Conditional display
+
+Any text input can be conditionally shown using `displayCondition`:
+
+```javascript
+composer.textInput("otherRole", {
+  question: "Please describe your role",
+  required: true,
+  displayCondition: {
+    dependencies: ["role"],
+    condition: "role == 'Other'",
+  },
+});
+```
+
+In template syntax:
+```
+::: [{$ role $}]
+{% if role == 'Other' %}
+otherRole* = TextInput(
+	| question = Please describe your role
+)
+{% endif %}
+:::
+```

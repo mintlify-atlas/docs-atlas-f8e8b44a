@@ -1,0 +1,258 @@
+---
+title: "Google Sheets integration"
+description: "Send form responses directly to a Google Sheet using the Google Apps Script integration."
+---
+
+Forms.md includes a Google Apps Script that acts as a POST endpoint. When a user submits your form, the response fields are written directly into rows of a Google Sheet—no backend or database required.
+
+---
+
+## How it works
+
+1. You deploy the Apps Script as a **web app** inside your Google Sheet's script editor.
+2. The web app URL becomes the `post-url` setting in your Forms.md template.
+3. When the form is submitted, Forms.md sends a POST request with all field values to that URL.
+4. The Apps Script writes each field into the column whose header row matches the field name.
+
+The script uses a **lock** to prevent race conditions when multiple submissions arrive simultaneously, and it supports reCAPTCHA verification and file uploads to Google Drive.
+
+---
+
+## Settings
+
+### `postUrl`
+
+The URL of the deployed Apps Script web app:
+
+```md
+#! post-url = https://script.google.com/macros/s/YOUR_DEPLOYMENT_ID/exec
+```
+
+### `postSheetName`
+
+By default, responses are written to the first sheet in the spreadsheet. Set `post-sheet-name` to target a specific sheet by name:
+
+```md
+#! post-sheet-name = Responses
+```
+
+---
+
+## The Apps Script code
+
+Paste the following code into your Google Apps Script editor. Do not change the `intialSetup` and `doPost` function names.
+
+```js
+const scriptProp = PropertiesService.getScriptProperties();
+scriptProp.setProperty("uploadFolderId", "");
+scriptProp.setProperty("recaptchaSecret", "");
+
+function intialSetup() {
+  const activeSpreadsheet = SpreadsheetApp.getActiveSpreadsheet();
+  scriptProp.setProperty("key", activeSpreadsheet.getId());
+}
+
+function getSpreadsheetColRef(num) {
+  const quotient = Math.floor(num / 26);
+  const remainder = num % 26;
+  const letter = String.fromCharCode(65 + remainder);
+  if (quotient > 0) {
+    return getSpreadsheetColRef(quotient - 1) + letter;
+  } else {
+    return letter;
+  }
+}
+
+function doPost(e) {
+  const lock = LockService.getScriptLock();
+  lock.tryLock(10000);
+
+  try {
+    // Parse form data fields
+    const data = {};
+    Object.keys(e.parameter).forEach((key) => {
+      data[key] = e.parameter[key];
+    });
+
+    // Handle reCAPTCHA
+    if (scriptProp.getProperty("recaptchaSecret")) {
+      const response = UrlFetchApp.fetch(
+        "https://www.google.com/recaptcha/api/siteverify",
+        {
+          method: "post",
+          payload: {
+            secret: scriptProp.getProperty("recaptchaSecret"),
+            response: data._captcha,
+          },
+        },
+      );
+      const responseJSON = JSON.parse(response.getContentText());
+      if (!responseJSON.success) {
+        throw new Error("CAPTCHA verification failed.");
+      }
+    }
+
+    // Handle file uploads
+    if (e.parameter._fileFields) {
+      const fileFields = e.parameter._fileFields.split(",");
+      fileFields.forEach((field) => {
+        const base64Data = data[field].replace(/^data:.*,/, "");
+        const blob = Utilities.newBlob(
+          Utilities.base64Decode(base64Data),
+          data[`${field}Type`],
+          data[`${field}Filename`],
+        );
+        const folder = DriveApp.getFolderById(
+          scriptProp.getProperty("uploadFolderId") ||
+            DriveApp.getRootFolder().getId(),
+        );
+        const uploadedFile = folder.createFile(blob);
+        uploadedFile.setSharing(
+          DriveApp.Access.PRIVATE,
+          DriveApp.Permission.EDIT,
+        );
+        data[field] = uploadedFile.getUrl();
+      });
+    }
+
+    // Get the sheet using the name
+    // If the sheet name is not provided, get the first sheet of the document
+    const doc = SpreadsheetApp.openById(scriptProp.getProperty("key"));
+    const sheet = doc.getSheetByName(data._sheetName) || doc.getSheets()[0];
+
+    // Set up the column references
+    const colRefs = {};
+    const firstRow = sheet
+      .getRange(1, 1, 1, sheet.getLastColumn())
+      .getValues()[0];
+    for (let i = 0; i < firstRow.length; i++) {
+      const colName = firstRow[i];
+      colRefs[colName] = i + 1;
+    }
+
+    // Get the row to insert the data
+    // If _rid matches an existing row, that row is overwritten
+    let rowToInsert = sheet.getLastRow() + 1;
+    const _ridCol = colRefs._rid || false;
+    if (_ridCol) {
+      const _ridColLetter = getSpreadsheetColRef(_ridCol - 1);
+      const _ridValues = sheet
+        .getRange(`${_ridColLetter}:${_ridColLetter}`)
+        .getValues();
+      for (let i = 0; i < _ridValues.length; i++) {
+        if (data._rid === String(_ridValues[i])) {
+          rowToInsert = i + 1;
+        }
+      }
+    }
+
+    // Insert (formulae that start with "=" are wrapped in brackets)
+    for (let [key, value] of Object.entries(data)) {
+      const colRef = colRefs[key] || false;
+      if (colRef) {
+        if (typeof value === "string") {
+          value = value.trim();
+          if (value.startsWith("=")) {
+            value = `[${value}]`;
+          }
+        }
+        sheet.getRange(rowToInsert, colRef).setValue(value);
+      }
+    }
+
+    lock.releaseLock();
+    return ContentService.createTextOutput(
+      JSON.stringify({ ok: true }),
+    ).setMimeType(ContentService.MimeType.JSON);
+  } catch (e) {
+    lock.releaseLock();
+    throw e;
+  }
+}
+```
+
+---
+
+## Deployment steps
+
+<Steps>
+  <Step title="Create a Google Sheet">
+    Open [Google Sheets](https://sheets.google.com) and create a new spreadsheet. In row 1, add column headers that **exactly match your form field names**. For example: `name`, `email`, `message`.
+  </Step>
+
+  <Step title="Open Apps Script">
+    In your spreadsheet, click **Extensions → Apps Script**. This opens the script editor.
+  </Step>
+
+  <Step title="Paste the code">
+    Delete any existing content in the editor and paste the full script from above.
+  </Step>
+
+  <Step title="Run initial setup">
+    In the script editor, select the `intialSetup` function from the function dropdown and click **Run**. Grant any permissions requested. This saves your spreadsheet's ID to the script properties.
+  </Step>
+
+  <Step title="Deploy as a web app">
+    Click **Deploy → New deployment**. Set:
+    - **Type**: Web app
+    - **Execute as**: Me
+    - **Who has access**: Anyone
+
+    Click **Deploy** and copy the web app URL.
+  </Step>
+
+  <Step title="Add the URL to your form">
+    Paste the URL into your Forms.md template:
+
+    ```md
+    #! post-url = https://script.google.com/macros/s/YOUR_DEPLOYMENT_ID/exec
+    ```
+  </Step>
+</Steps>
+
+---
+
+## Optional: target a specific sheet
+
+If your spreadsheet has multiple sheets, specify which one should receive responses:
+
+```md
+#! post-url = https://script.google.com/macros/s/YOUR_DEPLOYMENT_ID/exec
+#! post-sheet-name = Responses
+```
+
+The `_sheetName` field is sent automatically by Forms.md when `post-sheet-name` is set. The Apps Script reads it and selects the correct sheet.
+
+---
+
+## Optional: reCAPTCHA
+
+To enable Google reCAPTCHA verification, add your **reCAPTCHA v3 secret key** to the script properties:
+
+1. In the Apps Script editor, go to **Project Settings → Script Properties**.
+2. Add a property `recaptchaSecret` with your secret key.
+
+Then configure the reCAPTCHA site key in the `Formsmd` constructor:
+
+```js
+const formsmd = new Formsmd(template, container, {
+  recaptcha: {
+    siteKey: "YOUR_SITE_KEY",
+    action: "submit",
+  },
+});
+```
+
+---
+
+## Optional: file uploads
+
+When using `FileInput` with `sendFilesAsBase64: true` on the `Formsmd` instance, files are encoded as base64 and sent in the POST body. The Apps Script decodes the base64 data and saves each file to Google Drive.
+
+To specify a destination folder, set the `uploadFolderId` script property to the ID of a Google Drive folder (the part of the folder URL after `/folders/`).
+
+```js
+scriptProp.setProperty("uploadFolderId", "YOUR_FOLDER_ID");
+```
+
+If no folder ID is set, files are saved to the root of your Google Drive. The script stores the uploaded file's URL back into the sheet column.

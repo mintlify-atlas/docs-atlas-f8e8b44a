@@ -1,0 +1,200 @@
+---
+title: "Date and time inputs"
+description: "Date, time, and datetime input fields for Forms.md."
+---
+
+Forms.md provides three date/time input types: `DateInput`, `TimeInput`, and `DatetimeInput`. Each renders a native browser date/time picker and validates the format on submission.
+
+## DateInput
+
+Collects a date value in `YYYY-MM-DD` format.
+
+### Parameters
+
+<ParamField path="question" type="string" required>
+  The question shown above the input.
+</ParamField>
+
+<ParamField path="required" type="true">
+  Makes the field required.
+</ParamField>
+
+<ParamField path="description" type="string">
+  Additional help text.
+</ParamField>
+
+<ParamField path="placeholder" type="string">
+  Placeholder text (browser support varies).
+</ParamField>
+
+<ParamField path="min" type="string">
+  Minimum allowed date in `YYYY-MM-DD` format (e.g. `"2024-01-01"`).
+</ParamField>
+
+<ParamField path="max" type="string">
+  Maximum allowed date in `YYYY-MM-DD` format (e.g. `"2024-12-31"`).
+</ParamField>
+
+<ParamField path="step" type="string">
+  Stepping interval in days.
+</ParamField>
+
+<ParamField path="value" type="string">
+  Default date value in `YYYY-MM-DD` format.
+</ParamField>
+
+<ParamField path="disabled" type="true">
+  Disables the input.
+</ParamField>
+
+<ParamField path="autofocus" type="true">
+  Focuses the input when the slide becomes active.
+</ParamField>
+
+<ParamField path="displayCondition" type="object">
+  Conditionally show this field.
+  <Expandable title="properties">
+    <ParamField path="dependencies" type="string[]" required>Names of fields used in the condition.</ParamField>
+    <ParamField path="condition" type="string" required>Nunjucks expression that must evaluate to true.</ParamField>
+  </Expandable>
+</ParamField>
+
+### Examples
+
+<Tabs>
+  <Tab title="Template syntax">
+    ```
+    birthdate* = DateInput(
+    	| question = What is your date of birth?
+    	| max = 2006-01-01
+    )
+    ```
+  </Tab>
+  <Tab title="JavaScript API">
+    ```javascript
+    composer.dateInput("birthdate", {
+      question: "What is your date of birth?",
+      required: true,
+      max: "2006-01-01",
+    });
+    ```
+  </Tab>
+</Tabs>
+
+---
+
+## TimeInput
+
+Collects a time value in `HH:mm` format.
+
+### Parameters
+
+<ParamField path="question" type="string" required>
+  The question shown above the input.
+</ParamField>
+
+<ParamField path="required" type="true">
+  Makes the field required.
+</ParamField>
+
+<ParamField path="min" type="string">
+  Minimum allowed time in `HH:mm` format (e.g. `"09:00"`).
+</ParamField>
+
+<ParamField path="max" type="string">
+  Maximum allowed time in `HH:mm` format (e.g. `"17:00"`).
+</ParamField>
+
+<ParamField path="step" type="string">
+  Stepping interval in seconds (e.g. `"900"` for 15-minute increments).
+</ParamField>
+
+<ParamField path="value" type="string">
+  Default time value in `HH:mm` format.
+</ParamField>
+
+### Examples
+
+<Tabs>
+  <Tab title="Template syntax">
+    ```
+    meetingTime* = TimeInput(
+    	| question = What time works for you?
+    	| min = 09:00
+    	| max = 17:00
+    	| step = 900
+    )
+    ```
+  </Tab>
+  <Tab title="JavaScript API">
+    ```javascript
+    composer.timeInput("meetingTime", {
+      question: "What time works for you?",
+      required: true,
+      min: "09:00",
+      max: "17:00",
+      step: "900",
+    });
+    ```
+  </Tab>
+</Tabs>
+
+---
+
+## DatetimeInput
+
+Collects a combined date and time value in `YYYY-MM-DDTHH:mm` format.
+
+### Parameters
+
+<ParamField path="question" type="string" required>
+  The question shown above the input.
+</ParamField>
+
+<ParamField path="required" type="true">
+  Makes the field required.
+</ParamField>
+
+<ParamField path="min" type="string">
+  Minimum allowed datetime in `YYYY-MM-DDTHH:mm` format.
+</ParamField>
+
+<ParamField path="max" type="string">
+  Maximum allowed datetime in `YYYY-MM-DDTHH:mm` format.
+</ParamField>
+
+<ParamField path="step" type="string">
+  Stepping interval in seconds.
+</ParamField>
+
+<ParamField path="value" type="string">
+  Default datetime value in `YYYY-MM-DDTHH:mm` format.
+</ParamField>
+
+### Examples
+
+<Tabs>
+  <Tab title="Template syntax">
+    ```
+    appointment* = DatetimeInput(
+    	| question = When would you like to schedule your appointment?
+    	| min = 2025-01-01T09:00
+    	| max = 2025-12-31T17:00
+    )
+    ```
+  </Tab>
+  <Tab title="JavaScript API">
+    ```javascript
+    composer.datetimeInput("appointment", {
+      question: "When would you like to schedule your appointment?",
+      required: true,
+      min: "2025-01-01T09:00",
+      max: "2025-12-31T17:00",
+    });
+    ```
+  </Tab>
+</Tabs>
+
+<Note>
+  Date and time values are submitted as strings in their respective formats. Forms.md validates the format on the client before submission. Invalid formats display an error message in the user's selected language.
+</Note>

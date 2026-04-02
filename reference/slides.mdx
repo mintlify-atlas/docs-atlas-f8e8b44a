@@ -1,0 +1,317 @@
+---
+title: "Slides"
+description: "Control multi-step form navigation with slides, jump conditions, and progress indicators."
+---
+
+In `form-slides` and `slides` page modes, content is divided into slides. Each slide occupies the full viewport and users navigate between them using next and previous buttons, or by pressing Enter.
+
+## Slide separator
+
+A new slide begins wherever the slide delimiter appears on its own line. The default delimiter is `---`.
+
+```text
+## Welcome
+
+Tell us a bit about yourself.
+
+---
+
+name* = TextInput(
+  | question = What is your name?
+)
+
+---
+
+email* = EmailInput(
+  | question = What is your email?
+)
+```
+
+You can change the separator using the [`slide-delimiter`](/reference/settings#slide-delimiter) setting.
+
+## Slide directive lines
+
+After the `---` separator, you can add one or more directive lines to configure the slide. Each directive must appear on its own line, directly after the separator.
+
+### Jump condition: `-> condition`
+
+Only show this slide if a condition evaluates to true. The condition uses Nunjucks template syntax (JavaScript-like expressions) and can reference any form field by name.
+
+```text
+---
+-> plan == 'Pro'
+
+proFeatures* = ChoiceInput(
+  | question = Which Pro features do you use?
+  | choices = Analytics, API access, Custom domain
+  | multiple
+)
+```
+
+If the condition is false, the slide is skipped entirely during navigation.
+
+### Page progress: `|> value`
+
+Override the progress indicator value for this slide. Accepts a percentage (`50%`) or a fraction (`1/2`).
+
+```text
+---
+|> 50%
+
+email* = EmailInput(
+  | question = What is your email?
+)
+```
+
+### Button alignment: `=| alignment`
+
+Override the CTA button alignment for this slide only. Accepts `center`, `end`, or `stretch`.
+
+```text
+---
+=| center
+
+name* = TextInput(
+  | question = What is your name?
+)
+```
+
+### Partial POST: `>> post`
+
+Post all form data collected up to and including this slide when the user clicks next. Useful for multi-step forms that save progress incrementally.
+
+```text
+---
+>> post
+
+email* = EmailInput(
+  | question = What is your email?
+)
+```
+
+### Disable previous button: `<< disable`
+
+Prevents the user from navigating back from this slide.
+
+```text
+---
+<< disable
+
+## Thank you for completing step one!
+```
+
+Multiple directives can be combined on consecutive lines after the separator:
+
+```text
+---
+-> plan == 'Pro'
+|> 75%
+=| stretch
+>> post
+```
+
+## Special slides
+
+### Start slide
+
+A start slide is a non-form intro slide shown before the first form slide. It displays a button that begins the form. The start slide does not collect data.
+
+**Template syntax:**
+
+```text
+-> start
+```
+
+With custom button text:
+
+```text
+-> start -> Get started
+```
+
+**Composer API:**
+
+```javascript
+composer.startSlide({ buttonText: "Get started" });
+```
+
+<ParamField path="buttonText" type="string">
+  Custom label for the start button. If omitted, the default localized text is used.
+</ParamField>
+
+<ParamField path="buttonAlignment" type="string">
+  Alignment of the start button on this slide. Accepts `start`, `center`, `end`, or `stretch`.
+</ParamField>
+
+### End slide
+
+The end slide is shown after the form is submitted. It replaces the form with a confirmation message. Optionally, it can redirect the user to a URL.
+
+**Template syntax:**
+
+```text
+-> end
+```
+
+With redirect:
+
+```text
+-> end -> https://example.com/thank-you
+```
+
+**Composer API:**
+
+```javascript
+composer.endSlide({ redirectUrl: "https://example.com/thank-you" });
+```
+
+<ParamField path="redirectUrl" type="string">
+  URL to redirect to when the end slide is reached.
+</ParamField>
+
+## Composer API: `slide(params)`
+
+Use `composer.slide(params)` to insert a slide separator and configure the slide.
+
+```javascript
+composer.slide({
+  jumpCondition: "plan == 'Pro'",
+  pageProgress: "50%",
+  buttonAlignment: "center",
+  post: true,
+  disablePrevious: true,
+});
+```
+
+<ParamField path="jumpCondition" type="string">
+  A condition expression that must evaluate to `true` for the slide to be shown. Uses Nunjucks template syntax. References form field names directly.
+</ParamField>
+
+<ParamField path="pageProgress" type="string">
+  Progress indicator value for this slide. Accepts a percentage (`"50%"`) or fraction (`"1/2"`).
+</ParamField>
+
+<ParamField path="buttonAlignment" type="string">
+  CTA button alignment for this slide. Accepts `"start"`, `"center"`, `"end"`, or `"stretch"`.
+</ParamField>
+
+<ParamField path="post" type="boolean">
+  If set, posts form data collected up to this slide when the user navigates to the next slide.
+</ParamField>
+
+<ParamField path="disablePrevious" type="boolean">
+  If set, the previous button is disabled on this slide.
+</ParamField>
+
+## Page mode and slide controls
+
+The [`page`](/reference/settings#page) setting determines how slides behave:
+
+| Value | Behavior |
+|---|---|
+| `form-slides` | Multi-step form. One slide shown at a time. Submit on the last slide. |
+| `slides` | Presentation mode. No form submission. |
+| `single` | All content visible on a single scrollable page. |
+
+The [`slide-controls`](/reference/settings#slide-controls) setting controls whether next/previous buttons appear in the footer:
+
+```text
+#! slide-controls = hide
+```
+
+## Examples
+
+### 3-slide form with progress indicators
+
+```text
+#! page = form-slides
+
+---
+-> start -> Begin survey
+|> 0%
+
+## Customer survey
+
+We have a few quick questions.
+
+---
+|> 33%
+
+name* = TextInput(
+  | question = What is your name?
+)
+
+---
+|> 66%
+
+rating* = RatingInput(
+  | question = How would you rate your experience?
+)
+
+---
+-> end
+
+## Thanks for your feedback!
+```
+
+### Form with a start slide and end slide (Composer API)
+
+```javascript
+const composer = new Composer({
+  id: "onboarding",
+  postUrl: "/api/onboarding",
+});
+
+composer.startSlide({ buttonText: "Start onboarding" });
+
+composer.free("## Welcome\n\nLet's get you set up.");
+
+composer.slide();
+
+composer.textInput("fullName", {
+  question: "What is your full name?",
+  required: true,
+});
+
+composer.slide();
+
+composer.emailInput("workEmail", {
+  question: "What is your work email?",
+  required: true,
+});
+
+composer.endSlide({ redirectUrl: "https://app.example.com/dashboard" });
+```
+
+### Form using jump conditions
+
+```text
+#! page = form-slides
+
+plan* = ChoiceInput(
+  | question = Which plan are you on?
+  | choices = Free, Pro, Enterprise
+)
+
+---
+-> plan == 'Pro'
+
+proFeature* = ChoiceInput(
+  | question = Which Pro features do you want to tell us about?
+  | choices = Analytics, API access, Custom domain
+  | multiple
+)
+
+---
+-> plan == 'Enterprise'
+
+enterpriseContact = TextInput(
+  | question = Who is your account manager?
+)
+
+---
+-> end
+
+## Thank you!
+
+Your response has been recorded.
+```

@@ -1,0 +1,165 @@
+---
+title: "Installation"
+description: "Install Forms.md via npm or use the prebuilt browser distribution files."
+---
+
+## npm
+
+Install the `formsmd` package from npm:
+
+<CodeGroup>
+
+```bash npm
+npm install formsmd
+```
+
+```bash yarn
+yarn add formsmd
+```
+
+```bash pnpm
+pnpm add formsmd
+```
+
+</CodeGroup>
+
+After installing, import the stylesheet and the classes you need:
+
+```javascript
+import "formsmd/dist/css/formsmd.min.css";
+import { Composer, Formsmd } from "formsmd";
+```
+
+<Note>
+  For right-to-left languages, import `formsmd/dist/css/formsmd.rtl.min.css` instead. See [RTL support](#rtl-support) below.
+</Note>
+
+## Browser (no bundler)
+
+Download the distribution files from the repository and include them with `<link>` and `<script>` tags. The bundle exposes `Composer` and `Formsmd` on the global `window` object.
+
+```html
+<!-- Forms.md CSS -->
+<link
+  rel="stylesheet"
+  type="text/css"
+  href="path/to/formsmd/dist/css/formsmd.min.css"
+/>
+
+<!-- Forms.md JS bundle (includes all dependencies) -->
+<script src="path/to/formsmd/dist/js/formsmd.bundle.min.js"></script>
+```
+
+After the script loads, use the classes directly without any import statement:
+
+```html
+<script>
+  const composer = new Composer({ id: "my-form", postUrl: "/api/submit" });
+  composer.textInput("name", { question: "What is your name?", required: true });
+
+  const formsmd = new Formsmd(
+    composer.template,
+    document.getElementById("form-container")
+  );
+  formsmd.init();
+</script>
+```
+
+## RTL support
+
+Forms.md ships a separate RTL CSS file. The JS bundle is the same regardless of text direction — only the stylesheet changes.
+
+```html
+<!-- RTL CSS (replaces formsmd.min.css) -->
+<link
+  rel="stylesheet"
+  type="text/css"
+  href="path/to/formsmd/dist/css/formsmd.rtl.min.css"
+/>
+
+<!-- JS bundle (same as LTR) -->
+<script src="path/to/formsmd/dist/js/formsmd.bundle.min.js"></script>
+```
+
+When using npm, import the RTL stylesheet:
+
+```javascript
+import "formsmd/dist/css/formsmd.rtl.min.css";
+```
+
+You can also set the `dir` setting on a per-form basis:
+
+```javascript
+const composer = new Composer({ id: "my-form", dir: "rtl" });
+```
+
+Or in the template syntax:
+
+```
+#! dir = rtl
+```
+
+## CSS prefix
+
+All CSS classes used by Forms.md are prefixed with `fmd-` by default. This avoids collisions with your own styles. The prefix is controlled by the `cssPrefix` setting (`css-prefix` in the template syntax).
+
+```javascript
+// Change the CSS prefix for this form
+const composer = new Composer({
+  id: "my-form",
+  cssPrefix: "myapp-",
+});
+```
+
+In the template syntax:
+
+```
+#! css-prefix = myapp-
+```
+
+<Warning>
+  If you change `cssPrefix`, the prebuilt CSS files will no longer match. You would need to compile a custom stylesheet with the same prefix applied.
+</Warning>
+
+To remove the prefix entirely, set `cssPrefix` to `"none"` in the template syntax:
+
+```
+#! css-prefix = none
+```
+
+## TypeScript
+
+TypeScript declarations are included in the package at `types/index.d.ts`. They are automatically resolved when you import from `formsmd` — no separate `@types` package is needed.
+
+The types cover all three exports:
+
+```typescript
+import { Composer, Formsmd, translate } from "formsmd";
+
+// SettingsType, OptionsType, and all field param types are inferred
+const composer = new Composer({ id: "my-form", postUrl: "/api/submit" });
+```
+
+The `Composer` constructor accepts a `SettingsType` object and each field method accepts a typed params object (e.g., `TextInputParamsType`, `ChoiceInputParamsType`) merged with `FormFieldSharedParamsType`.
+
+The `Formsmd` constructor accepts a `string` template, a `Document | HTMLElement | Element` container, and an `OptionsType` options object.
+
+## CLI (static site generator)
+
+The `formsmd` package includes a CLI for generating static HTML files from `.md` template files. Run it with `npx`:
+
+```bash
+npx formsmd --input src --output site
+```
+
+| Flag | Alias | Default | Description |
+|---|---|---|---|
+| `--input` | `-i` | `src` | Directory containing `.md` template files. |
+| `--output` | `-o` | `site` | Directory where generated HTML and JS files are written. |
+| `--static-dir-name` | `-s` | `static` | Name of the static assets directory (images, media, etc.) to copy alongside the output. |
+
+The CLI reads every `.md` file in the input directory, slugifies the filename as the route, generates an HTML page and a companion `.md.js` content file, and copies the Forms.md distribution files into the output directory under `formsmd/`.
+
+<Tip>
+  See the [static site generator guide](/guides/static-site-generator) for a complete walkthrough including custom `base.html` templates and deployment.
+</Tip>
